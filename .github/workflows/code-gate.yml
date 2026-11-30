@@ -1,0 +1,35 @@
+# The code gate's refusing workflow -- OKF-TOGAF#268, beside WP-D6-06's reporting one (OKF-TOGAF#160).
+# SOURCE OF RECORD: OKF-TOGAF's tools/code-gate/code-gate-required.yml; each of the practice's seven
+# repositories carries it as .github/workflows/code-gate.yml, beside its copy of the gate at
+# tools/code-gate.cjs, and tools/code-gate/copies.js holds each copy to this file. The other gated
+# repositories keep tools/code-gate/code-gate.yml, which only reports.
+#
+# It runs on every push. A found secret fails the run, so the check named "gate" fails, and the
+# repository's ruleset ("Gates block a merge", tools/merge-rules/ruleset.json) keeps that commit off
+# main; lint and package findings still only report, on the owner's choice of 2026-11-29 (1433-CC).
+# tools/gated-push.js pushes each commit to a gate- branch first, where this runs, and to main only
+# once it passes. Read access to the contents and nothing else; no secret; each action named by its
+# full commit. Installing packages runs no package script.
+#
+# HOW IT CAN BE CROSSED (RULE-10): as tools/code-gate.cjs declares in its header; and anyone who can
+# push can edit this file, which copies.js then names as differing, though the edited copy runs first.
+name: code-gate
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Install packages, running no package script
+        if: hashFiles('package-lock.json') != ''
+        continue-on-error: true
+        run: npm ci --ignore-scripts
+      - name: Code gate (a found secret refuses)
+        run: node tools/code-gate.cjs . --report --refuse-secrets --summary "$GITHUB_STEP_SUMMARY"
