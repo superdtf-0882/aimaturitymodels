@@ -150,6 +150,9 @@ a { color: var(--blue); }
 h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 38px); margin: 0 0 6px; }
 h2 { font-family: var(--serif); font-size: 22px; margin: 40px 0 14px; }
 .dek { color: var(--ink-soft); font-size: 16px; max-width: 62ch; margin: 0 0 30px; }
+.dek-group { margin: 0 0 30px; }
+.dek-group .dek { margin: 0 0 12px; }
+.dek-group .dek:last-child { margin-bottom: 0; }
 p { max-width: 66ch; }
 .section-divider { border: none; border-top: 1px solid var(--line); margin: 36px 0; }
 

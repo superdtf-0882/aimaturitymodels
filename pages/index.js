@@ -1,12 +1,15 @@
 import Link from "next/link";
 import Layout from "../components/Layout";
-import { PRACTICE_HEADING, PRACTICE_LEAD } from "../lib/intros";
+import { PRACTICE_HEADING, PRACTICE_OPENING } from "../lib/intros";
 import { LONGVIEW_THESIS_PARAGRAPHS, LONGVIEW_CLAIMS, LONGVIEW_ENTRIES } from "../lib/longview";
 
 // 2026-10-08, OKF-TOGAF#172 (126-DT2): the heading and opening line are the
 // practice introduction's own first heading and paragraph, read from
 // lib/intros.js -- the owner's words. The left-hand navigation keeps
 // "AI-Native Maturity Models".
+//
+// 2026-12-12, OKF TOGAF 1476-CC: the opening is the owner's three paragraphs, all
+// shown here by his choice, each its own line under the heading.
 //
 // 2026-10-10, OKF-TOGAF#173 (WP-LONGVIEW-01, 133-DT2): THE LONG VIEW replaces
 // the thesis block below ("the electric-motor block is replaced", the owner's
@@ -53,7 +56,9 @@ export default function Home() {
   return (
     <Layout title="Home">
       <h1>{PRACTICE_HEADING}</h1>
-      <p className="dek">{PRACTICE_LEAD}</p>
+      <div className="dek-group">
+        {PRACTICE_OPENING.map((p, i) => <p className="dek" key={i}>{p}</p>)}
+      </div>
 
       <nav className="longview-sort" aria-label="Find your way in">
         <p className="longview-sort-lead">Find your way in</p>

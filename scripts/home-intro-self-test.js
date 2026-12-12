@@ -30,22 +30,32 @@ const intros = require("../lib/intros");
 // The owner's two lines to DT2, carried in 126-DT2 section 1. A quotation is
 // not edited: if the introduction changes, this test says so, and the owner
 // decides whether the home page follows.
+// The opening paragraph was replaced by the owner's three, on his word of 12/12/2026
+// (OKF TOGAF 1476-CC), and he chose that the home page shows all three; the search
+// description keeps the first alone.
 const OWNER_HEADING = "AI-Native Enterprise Operating Architecture";
-const OWNER_LEAD = "The practice describes an operating architecture for an AI-native enterprise: an enterprise designed so humans and intelligent agents can share a coherent understanding of work, capability, meaning, authority, and observed reality.";
+const OWNER_OPENING = [
+  "The practice describes the ontology-first operating architecture for the AI-native enterprise: a shared corpus, continuously traversable as a real-time graph, by which humans and intelligent agents understand work, capability, meaning, authority, and observed reality.",
+  "Across leadership, finance, marketing, sales, operations, engineering, and product; people and agents work from the established ontology, the single source of truth, in compliance with the policies enforced by the overarching governance plane.",
+  "This is what is demanded by the modern AI-Native Enterprise.",
+];
+const OWNER_LEAD = OWNER_OPENING[0];
 
 console.log("--- the source ---");
 const lines = intros.PRACTICE_INTRO.split("\n");
 say(lines[0] === "## " + OWNER_HEADING && lines[2] === OWNER_LEAD, "the introduction opens with the owner's heading and paragraph");
 say(intros.PRACTICE_HEADING === OWNER_HEADING, "PRACTICE_HEADING is the introduction's first heading", JSON.stringify(intros.PRACTICE_HEADING || null).slice(0, 50));
 say(intros.PRACTICE_LEAD === OWNER_LEAD, "PRACTICE_LEAD is its first paragraph", String((intros.PRACTICE_LEAD || "").length) + " chars");
+say(JSON.stringify(intros.PRACTICE_OPENING) === JSON.stringify(OWNER_OPENING), "PRACTICE_OPENING is the owner's three paragraphs, in order", String((intros.PRACTICE_OPENING || []).length) + " paragraph(s)");
+say(lines.slice(2, 7).join("\n") === OWNER_OPENING.join("\n\n") && /^\*\*/.test(lines[8] || ""), "and the introduction holds them before its first bold heading");
 const src = read("lib/intros.js") || "";
-say(!src.includes('PRACTICE_HEADING = "') && !src.includes('PRACTICE_LEAD = "'), "both are read from PRACTICE_INTRO, not typed a second time");
+say(!src.includes('PRACTICE_HEADING = "') && !src.includes('PRACTICE_LEAD = "') && !src.includes('PRACTICE_OPENING = ["'), "all three are read from PRACTICE_INTRO, not typed a second time");
 
 console.log("--- the home page ---");
 const home = read("pages/index.js") || "";
-say(/import \{[^}]*PRACTICE_HEADING[^}]*PRACTICE_LEAD[^}]*\} from "\.\.\/lib\/intros"/.test(home), "the home page imports both");
+say(/import \{[^}]*PRACTICE_HEADING[^}]*PRACTICE_OPENING[^}]*\} from "\.\.\/lib\/intros"/.test(home), "the home page imports the heading and the opening");
 say(home.includes("<h1>{PRACTICE_HEADING}</h1>"), "its heading is PRACTICE_HEADING");
-say(/<p className="dek">\{PRACTICE_LEAD\}<\/p>/.test(home), "its opening line is PRACTICE_LEAD");
+say(home.includes('{PRACTICE_OPENING.map((p, i) => <p className="dek" key={i}>{p}</p>)}'), "its opening is PRACTICE_OPENING, each paragraph in its own line");
 say(!home.includes("A family of models, assessments, and governance artifacts"), "the old opening line is gone");
 
 console.log("--- the shared layout ---");
@@ -61,14 +71,16 @@ if (process.argv.includes("--built")) {
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const idx = read(".next/server/pages/index.html") || "";
   say(idx.includes("<h1>" + esc(OWNER_HEADING) + "</h1>"), "the built home page's heading");
-  say(idx.includes('<p class="dek">' + esc(OWNER_LEAD) + "</p>"), "the built home page's opening line");
+  say(OWNER_OPENING.every((p) => idx.includes('<p class="dek">' + esc(p) + "</p>")), "the built home page's opening, all three paragraphs");
   const dir = path.join(root, ".next", "server", "pages");
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".html") ? [path.join(d, e.name)] : []);
   let files = [];
   try { files = walk(dir).filter((f) => path.relative(dir, f) !== "500.html"); } catch { /* fails below */ }
-  const want = '<meta name="description" content="' + esc(OWNER_LEAD) + '"/>';
-  const miss = files.filter((f) => !fs.readFileSync(f, "utf8").includes(want));
+  // Since Next 15 (OKF-TOGAF#245, 11/16) the tag carries data-next-head after its content, so the
+  // match takes the tag's opening and content and lets attributes follow (OKF TOGAF 1476-CC).
+  const want = '<meta name="description" content="' + esc(OWNER_LEAD) + '"';
+  const miss = files.filter((f) => !fs.readFileSync(f, "utf8").split(want).slice(1).some((rest) => /^[^<>]*\/?>/.test(rest)));
   say(files.length > 0 && miss.length === 0, "every built page carries the new search description", files.length + " page(s)" + (miss.length ? "; missing: " + miss.slice(0, 3).map((f) => path.relative(dir, f)).join(", ") : ""));
 }
 
