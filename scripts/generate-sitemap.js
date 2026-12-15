@@ -32,8 +32,12 @@ function pageList(pagesManifest, prerenderManifest) {
   return [...routes].map((r) => (r === "/" || r.endsWith("/") ? r : r + "/")).sort();
 }
 
-function sitemapXml(paths) {
-  const locs = [...new Set(paths)].sort().map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`);
+// Search copy, phase one: every entry carries lastmod, the day of the commit the
+// site is built from (lib/site-modified.js), which the long pages' Article
+// dateModified also reads. Given no day, the entries carry none, as before.
+function sitemapXml(paths, lastmod) {
+  const mod = lastmod ? `<lastmod>${lastmod}</lastmod>` : "";
+  const locs = [...new Set(paths)].sort().map((p) => `  <url><loc>${ORIGIN}${p}</loc>${mod}</url>`);
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     locs.join("\n") + "\n</urlset>\n";
 }
@@ -49,8 +53,9 @@ function main() {
   const { listMapFiles } = require("../lib/mapFiles");
   const MAP_FILES = listMapFiles(path.join(root, "public"));
   const out = path.join(root, "public", "sitemap.xml");
-  fs.writeFileSync(out, sitemapXml([...pages, ...MAP_FILES]));
-  console.log(`Wrote ${out} (${pages.length} pages, ${MAP_FILES.length} map file(s))`);
+  const lastmod = require("../lib/site-modified").siteModified(root);
+  fs.writeFileSync(out, sitemapXml([...pages, ...MAP_FILES], lastmod));
+  console.log(`Wrote ${out} (${pages.length} pages, ${MAP_FILES.length} map file(s), lastmod ${lastmod})`);
   let robots = "";
   try { robots = fs.readFileSync(path.join(root, "public", "robots.txt"), "utf8"); } catch { /* fails below */ }
   if (!robotsNamesSitemap(robots)) {

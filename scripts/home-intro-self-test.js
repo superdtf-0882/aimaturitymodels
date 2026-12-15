@@ -60,11 +60,14 @@ say(!home.includes("A family of models, assessments, and governance artifacts"),
 
 console.log("--- the shared layout ---");
 const layout = read("components/Layout.js") || "";
-say(layout.includes('<meta name="description" content={PRACTICE_LEAD} />'), "the search description is PRACTICE_LEAD");
+// Search copy, phase one (lib/seo.js, the owner's search-copy doc of 12/14/2026, agreed
+// 12/15): every page now has its own search description, the home page's included; the
+// practice introduction's first paragraph stays the description of a page with none.
+say(layout.includes('<meta name="description" content={seo ? seo.description : PRACTICE_LEAD} />'), "a page's own search description, else PRACTICE_LEAD");
 say(!layout.includes("Capability models for understanding how AI-nativity changes software delivery, product management, and the enterprise itself."), "the old search description is gone");
 say(/aria-label="AI-Native Maturity Models — home">\s*AI-Native Maturity Models\s*</.test(layout), "the rail title still reads AI-Native Maturity Models");
 say(layout.includes('<Link href="/models">AI-Native Maturity Models</Link>'), "and so does the navigation's models link");
-say(layout.includes('`${title} — AI-Native Maturity Models`'), "the browser tab title is unchanged");
+say(layout.includes('`${title} — AI-Native Maturity Models`'), "a page with no search copy keeps its browser tab title");
 
 if (process.argv.includes("--built")) {
   console.log("--- the built pages ---");
@@ -79,9 +82,12 @@ if (process.argv.includes("--built")) {
   try { files = walk(dir).filter((f) => path.relative(dir, f) !== "500.html"); } catch { /* fails below */ }
   // Since Next 15 (OKF-TOGAF#245, 11/16) the tag carries data-next-head after its content, so the
   // match takes the tag's opening and content and lets attributes follow (OKF TOGAF 1476-CC).
+  // Search copy, phase one: each page's own description is checked by scripts/seo-self-test.js;
+  // here, the one page with none still carries the practice introduction's first paragraph.
   const want = '<meta name="description" content="' + esc(OWNER_LEAD) + '"';
-  const miss = files.filter((f) => !fs.readFileSync(f, "utf8").split(want).slice(1).some((rest) => /^[^<>]*\/?>/.test(rest)));
-  say(files.length > 0 && miss.length === 0, "every built page carries the new search description", files.length + " page(s)" + (miss.length ? "; missing: " + miss.slice(0, 3).map((f) => path.relative(dir, f)).join(", ") : ""));
+  const has = (f) => fs.readFileSync(f, "utf8").split(want).slice(1).some((rest) => /^[^<>]*\/?>/.test(rest));
+  const notFound = files.filter((f) => path.relative(dir, f) === "404.html");
+  say(notFound.length === 1 && has(notFound[0]), "the 404 page, with no search copy, carries PRACTICE_LEAD", files.length + " page(s) built");
 }
 
 console.log(bad ? "HOME INTRO SELF-TEST FAIL" : "HOME INTRO SELF-TEST PASS");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Layout from "../components/Layout";
 import { PRACTICE_HEADING, PRACTICE_OPENING } from "../lib/intros";
+import { HOME_DEFINITION } from "../lib/seo";
 import { LONGVIEW_THESIS_PARAGRAPHS, LONGVIEW_CLAIMS, LONGVIEW_ENTRIES } from "../lib/longview";
 
 // 2026-10-08, OKF-TOGAF#172 (126-DT2): the heading and opening line are the
@@ -56,7 +57,11 @@ export default function Home() {
   return (
     <Layout title="Home">
       <h1>{PRACTICE_HEADING}</h1>
+      {/* Search copy, phase one (lib/seo.js): the one-sentence definition directly
+          under the heading, so a search engine or an assistant can lift it whole.
+          The owner's three paragraphs follow it unchanged. */}
       <div className="dek-group">
+        <p className="dek home-definition">{HOME_DEFINITION}</p>
         {PRACTICE_OPENING.map((p, i) => <p className="dek" key={i}>{p}</p>)}
       </div>
 

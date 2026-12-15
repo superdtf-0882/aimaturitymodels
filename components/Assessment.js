@@ -188,6 +188,7 @@ export default function Assessment({
   return (
     <Layout
       title={`${modelName} — Assessment`}
+      seoVars={{ n: dimensions.length }}
       crumb={
         <>
           <a href="https://davidfacer.com">davidfacer.com</a> / aimaturitymodels.com /{" "}

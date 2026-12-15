@@ -41,6 +41,10 @@ console.log("--- the sitemap's form ---");
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   say(JSON.stringify(locs) === JSON.stringify(["https://aimaturitymodels.com/", "https://aimaturitymodels.com/llms.txt", "https://aimaturitymodels.com/models/"]),
     "one absolute loc per entry, sorted, no duplicates", locs.length + " locs");
+  // Search copy, phase one: given a day, every entry carries it as lastmod.
+  const dated = gen && gen.sitemapXml ? gen.sitemapXml(["/", "/models/"], "2026-12-15") : "";
+  const entries = dated.match(/<url>.*?<\/url>/g) || [];
+  say(entries.length === 2 && entries.every((e) => e.includes("<lastmod>2026-12-15</lastmod>")), "every entry carries lastmod when the build gives a day", entries.length + " entries");
 }
 
 console.log("--- robots.txt, the owner's text ---");
@@ -79,6 +83,9 @@ if (process.argv.includes("--built")) {
   const extra = [...locs].filter((u) => !want.includes(u));
   say(pages.length > 0 && missing.length === 0, "every built page and map file is in the sitemap", want.length + " expected, missing " + missing.length);
   say(extra.length === 0, "nothing in the sitemap that the build does not have", extra.join(" "));
+  const entries = String(xml).match(/<url>.*?<\/url>/g) || [];
+  const undated = entries.filter((e) => !/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(e));
+  say(entries.length > 0 && undated.length === 0, "every entry in the built sitemap carries lastmod", entries.length + " entries, " + undated.length + " without");
 }
 
 console.log(bad ? "SITEMAP SELF-TEST FAIL" : "SITEMAP SELF-TEST PASS");
