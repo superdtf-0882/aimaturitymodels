@@ -41,6 +41,11 @@ console.log("--- the sitemap's form ---");
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   say(JSON.stringify(locs) === JSON.stringify(["https://aimaturitymodels.com/", "https://aimaturitymodels.com/llms.txt", "https://aimaturitymodels.com/models/"]),
     "one absolute loc per entry, sorted, no duplicates", locs.length + " locs");
+  // Search copy, phase one, with the owner's choice of 12/15/2026: an entry carries
+  // lastmod only when the build gives its page a day (lib/page-dates.json).
+  const dated = gen && gen.sitemapXml ? gen.sitemapXml(["/", "/strata/"], { "/strata/": "2026-12-15" }) : "";
+  const entries = dated.match(/<url>.*?<\/url>/g) || [];
+  say(entries.length === 2 && entries[1].includes("<lastmod>2026-12-15</lastmod>") && !entries[0].includes("lastmod"), "lastmod on the entries given a day, and on no other", entries.length + " entries");
 }
 
 console.log("--- robots.txt, the owner's text ---");
@@ -79,6 +84,14 @@ if (process.argv.includes("--built")) {
   const extra = [...locs].filter((u) => !want.includes(u));
   say(pages.length > 0 && missing.length === 0, "every built page and map file is in the sitemap", want.length + " expected, missing " + missing.length);
   say(extra.length === 0, "nothing in the sitemap that the build does not have", extra.join(" "));
+  const entries = String(xml).match(/<url>.*?<\/url>/g) || [];
+  const dates = (() => { try { return require("../lib/page-dates.json"); } catch { return null; } })();
+  const wrongL = entries.filter((e) => {
+    const p = (e.match(/<loc>https:\/\/aimaturitymodels\.com([^<]+)<\/loc>/) || [])[1];
+    const l = (e.match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
+    return dates && p in dates ? l !== dates[p].date : l !== undefined;
+  });
+  say(!!dates && entries.length > 0 && wrongL.length === 0, "lastmod on the site's own pages, from the table, and on no other", entries.length + " entries, " + wrongL.length + " wrong");
 }
 
 console.log(bad ? "SITEMAP SELF-TEST FAIL" : "SITEMAP SELF-TEST PASS");

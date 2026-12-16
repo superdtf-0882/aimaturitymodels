@@ -1,0 +1,30 @@
+{
+  "/eaokf/": {
+    "date": "2026-12-15",
+    "hash": "a444bc2bb8b8858b60fa0418d694c782c5ab07eed6d767146e6e09b9d09057a0"
+  },
+  "/functionmodels/pm/": {
+    "date": "2026-12-15",
+    "hash": "ec7bcbcdbd1e18e484f8a3240db00692d72ad682b7edec40880542b008926d25"
+  },
+  "/functionmodels/productmarketing/": {
+    "date": "2026-12-15",
+    "hash": "2ca0e6e40738ef1fe1ce78a05b379635cd0dd896d271c44f3d661a1a894c7848"
+  },
+  "/functionmodels/softwareengineering/": {
+    "date": "2026-12-15",
+    "hash": "237395161afb44d4daf90306762ffc3ef7f386a082e0a09c88feee6724b98a73"
+  },
+  "/scored/": {
+    "date": "2026-12-15",
+    "hash": "21db052281a9d5652db8eb9b71301a96bc7fdc01d7014b839c78eeb9150a3c81"
+  },
+  "/strata/": {
+    "date": "2026-12-15",
+    "hash": "9d2c46c7fedcde17fd8147a13a100566d3459d207beeae6e813247aa76bde4dd"
+  },
+  "/taxonomy/": {
+    "date": "2026-12-15",
+    "hash": "bd9f5c1ac41eb7bcee7c209457101cc03d4df9c13cd4486a5cb577f0bc66877f"
+  }
+}

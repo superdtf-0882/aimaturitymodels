@@ -24,6 +24,7 @@ export default function DeepDive({
   return (
     <Layout
       title={`${modelLabel} — ${title}`}
+      seoVars={{ dimension: title }}
       crumb={
         <>
           <a href="https://davidfacer.com">davidfacer.com</a> / aimaturitymodels.com /{" "}

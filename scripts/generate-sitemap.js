@@ -32,8 +32,12 @@ function pageList(pagesManifest, prerenderManifest) {
   return [...routes].map((r) => (r === "/" || r.endsWith("/") ? r : r + "/")).sort();
 }
 
-function sitemapXml(paths) {
-  const locs = [...new Set(paths)].sort().map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`);
+// Search copy, phase one: an entry carries lastmod when its page has a day in
+// lib/page-dates.json, the same day its Article dateModified carries; the others
+// carry none (the owner's choice of 12/15/2026).
+function sitemapXml(paths, dates) {
+  const mod = (p) => (dates && dates[p] ? `<lastmod>${dates[p]}</lastmod>` : "");
+  const locs = [...new Set(paths)].sort().map((p) => `  <url><loc>${ORIGIN}${p}</loc>${mod(p)}</url>`);
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     locs.join("\n") + "\n</urlset>\n";
 }
@@ -49,8 +53,10 @@ function main() {
   const { listMapFiles } = require("../lib/mapFiles");
   const MAP_FILES = listMapFiles(path.join(root, "public"));
   const out = path.join(root, "public", "sitemap.xml");
-  fs.writeFileSync(out, sitemapXml([...pages, ...MAP_FILES]));
-  console.log(`Wrote ${out} (${pages.length} pages, ${MAP_FILES.length} map file(s))`);
+  const table = readJson("lib/page-dates.json");
+  const dates = Object.fromEntries(Object.entries(table).map(([r, e]) => [r, e.date]));
+  fs.writeFileSync(out, sitemapXml([...pages, ...MAP_FILES], dates));
+  console.log(`Wrote ${out} (${pages.length} pages, ${MAP_FILES.length} map file(s), ${Object.keys(dates).length} with lastmod)`);
   let robots = "";
   try { robots = fs.readFileSync(path.join(root, "public", "robots.txt"), "utf8"); } catch { /* fails below */ }
   if (!robotsNamesSitemap(robots)) {

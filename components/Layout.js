@@ -3,23 +3,34 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { copyFor, mapFor, normalize } from "../lib/mapRoutes";
 import { PRACTICE_LEAD } from "../lib/intros";
+import { ORIGIN, seoFor, structuredData } from "../lib/seo";
 
 // DS-004 (breadcrumb + back-link), DS-005 (no new tabs, all Link-based),
 // C-007 attribution pattern (portfolio-wide variant, DS-008b) applied to
 // this domain's own identity rather than aisdlc's.
 
-export default function Layout({ title, crumb, wide, children }) {
+export default function Layout({ title, seoVars, crumb, wide, children }) {
   // OKF-TOGAF#158: every page names the map that describes it, and a page
   // with a Markdown copy names that too (lib/mapRoutes.js holds the rules).
-  const route = normalize(useRouter().asPath);
+  const router = useRouter();
+  const route = normalize(router.asPath);
   const copy = copyFor(route);
+  // Search copy, phase one (lib/seo.js): each page its own title and search
+  // description, its canonical address and its structured data. A page with no
+  // search copy (the 404 page) keeps the tab title it had and the practice
+  // introduction's opening line (OKF-TOGAF#172), and names no canonical address.
+  const notFound = router.pathname === "/404";
+  const seo = notFound ? null : seoFor(route, seoVars);
+  const ld = seo ? structuredData(route, seo) : [];
   return (
     <>
       <Head>
-        <title>{title ? `${title} — AI-Native Maturity Models` : "AI-Native Maturity Models"}</title>
-        {/* OKF-TOGAF#172: the search description is the practice
-            introduction's opening line, as the home page's is. */}
-        <meta name="description" content={PRACTICE_LEAD} />
+        <title>{seo ? seo.title : title ? `${title} — AI-Native Maturity Models` : "AI-Native Maturity Models"}</title>
+        <meta name="description" content={seo ? seo.description : PRACTICE_LEAD} />
+        {!notFound && <link rel="canonical" href={ORIGIN + route} />}
+        {ld.map((d, i) => (
+          <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, "\\u003c") }} />
+        ))}
         <link rel="describedby" href={mapFor(route)} />
         {copy && <link rel="alternate" type="text/markdown" href={copy} />}
       </Head>

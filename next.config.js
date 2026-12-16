@@ -1,3 +1,18 @@
+// Search copy, phase one: a page's Markdown copy (lib/mapRoutes.js) names its
+// HTML page as canonical in a Link header, so a search engine reads the two as
+// one page and lists the HTML one. The Markdown copies stay in the sitemap
+// (OKF-TOGAF#159's reach: every page and map file). /ai/full-context.md is the
+// digest itself, no page's copy, and gets no header.
+const ORIGIN = "https://aimaturitymodels.com";
+const MD_CANONICAL = [
+  ["/models/:model/whole-model-view.md", "/models/:model/whole-model-view/"],
+  ["/models/:model/deep-dive/:dim.md", "/models/:model/deep-dive/:dim/"],
+  ["/models/prioritization/strategic-value-matrix.md", "/models/prioritization/strategic-value-matrix/"],
+  ["/strata.md", "/strata/"],
+  ["/eaokf.md", "/eaokf/"],
+  ["/functionmodels/:fm.md", "/functionmodels/:fm/"],
+].map(([source, page]) => ({ source, headers: [{ key: "Link", value: `<${ORIGIN}${page}>; rel="canonical"` }] }));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -31,6 +46,7 @@ const nextConfig = {
           { key: "Cache-Control", value: "public, max-age=0, s-maxage=30, stale-while-revalidate=59" },
         ],
       },
+      ...MD_CANONICAL,
     ];
   },
 };
