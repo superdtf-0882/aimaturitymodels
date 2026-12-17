@@ -54,7 +54,7 @@ ok(parse(one("eslint-config-next"))[0] === major && parse(one("@next/eslint-plug
 ok(parse(one("react"))[0] === 18 && parse(one("react-dom"))[0] === 18, "React is kept at 18", one("react"));
 
 // The packages npm fixed in their own versions
-ok(atLeast(one("js-yaml"), "4.3.2"), "js-yaml at 4.3.2 or later", one("js-yaml"));
+ok(atLeast(one("js-yaml"), "4.3.3"), "js-yaml at 4.3.3 or later", one("js-yaml"));
 const nano = copies("nanoid");
 ok(nano.length > 0 && nano.every((c) => atLeast(c.version, "3.3.18") || parse(c.version)[0] > 3), "every nanoid at 3.3.18 or later", nano.map((c) => c.version).join(" "));
 const smj = copies("source-map-js");
