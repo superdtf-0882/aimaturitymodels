@@ -62,6 +62,9 @@ const globs = copies("glob").filter((c) => cmp(c.version, "10.2.0") >= 0 && cmp(
 ok(globs.length === 0, "no glob in its vulnerable range, 10.2 to before 10.5", globs.map((c) => c.at + "@" + c.version).join(" "));
 const sharp = copies("sharp");
 ok(sharp.every((c) => atLeast(c.version, "0.35.5")), "sharp, where present, at 0.35.5 or later", sharp.map((c) => c.version).join(" ") || "absent");
+// Flagged critical in 2026-12, in the development tools alone (OKF-TOGAF#284).
+const spawn = copies("cross-spawn");
+ok(spawn.every((c) => atLeast(c.version, "7.1.1")), "every cross-spawn, where present, at 7.1.1 or later", spawn.map((c) => c.version).join(" ") || "absent");
 
 // postcss, and the override that holds it
 const pcss = copies("postcss");
