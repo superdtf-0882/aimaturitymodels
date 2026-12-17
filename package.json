@@ -15,7 +15,7 @@
     "chart.js": "^4.4.0",
     "js-yaml": "^4.1.0",
     "marked": "^12.0.2",
-    "next": "15.5.29",
+    "next": "15.5.31",
     "openai": "^4.68.0",
     "react": "^18.3.0",
     "react-chartjs-2": "^5.2.0",
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "eslint": "^8.57.1",
-    "eslint-config-next": "^15.5.29"
+    "eslint-config-next": "^15.5.31"
   },
   "overrides": {
     "postcss": "^8.5.23"

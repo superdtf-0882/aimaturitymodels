@@ -6,7 +6,7 @@
 //
 // Offline, from package.json and package-lock.json, it checks that every package npm's audit
 // flagged high or critical on 2026-11-16 sits at or past the version that closes its advisories:
-// Next.js on its 15.5 series at 15.5.28 or later (its criticals close there), its lint config
+// Next.js on its 15.5 series at 15.5.31 or later (its criticals close there), its lint config
 // moved with it, js-yaml, nanoid, source-map-js and every copy of postcss past their fixes, no
 // copy of glob in its vulnerable range, sharp past its fix if present, and React kept at 18.
 //
@@ -44,7 +44,8 @@ const one = (name) => (packages["node_modules/" + name] || {}).version;
 // Next.js
 const next = one("next");
 const major = parse(next)[0];
-ok(major === 15 ? atLeast(next, "15.5.28") && parse(next)[1] === 5 : major >= 16, "Next.js is on 15.5 at 15.5.28 or later, or on 16 or later", next);
+// Its makers' advisories of 2026-12-15 close at 15.5.31 and at 16.5.2; npm's list was behind them (OKF-TOGAF#284).
+ok(major === 15 ? atLeast(next, "15.5.31") && parse(next)[1] === 5 : atLeast(next, "16.5.2"), "Next.js is on 15.5 at 15.5.31 or later, or at 16.5.2 or later", next);
 ok(/^\d+\.\d+\.\d+$/.test((pkg.dependencies || {}).next || ""), "package.json pins Next.js exactly", (pkg.dependencies || {}).next);
 ok(((pkg.dependencies || {}).next || "") === next, "and the lock file installs that version");
 ok(parse(one("eslint-config-next"))[0] === major && parse(one("@next/eslint-plugin-next"))[0] === major, "its lint config moved with it", one("eslint-config-next"));
