@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { copyFor, mapFor, normalize } from "../lib/mapRoutes";
 import { PRACTICE_LEAD } from "../lib/intros";
 import { ORIGIN, seoFor, structuredData } from "../lib/seo";
+import { skipToContent } from "../lib/skip-to-content";
 
 // DS-004 (breadcrumb + back-link), DS-005 (no new tabs, all Link-based),
 // C-007 attribution pattern (portfolio-wide variant, DS-008b) applied to
@@ -39,6 +40,9 @@ export default function Layout({ title, seoVars, crumb, wide, bands, children })
         <link rel="describedby" href={mapFor(route)} />
         {copy && <link rel="alternate" type="text/markdown" href={copy} />}
       </Head>
+      {/* OKF-TOGAF#292: first in the keyboard's order, out of sight until it is reached. It leaves the address
+          alone, because the part after the # holds in-page state (lib/address-state.js). */}
+      <a className="skip-link" href="#main-content" onClick={skipToContent}>Skip to content</a>
       <div className="shell">
         <aside className="rail">
           {/* OKF-TOGAF#129: this link and the "AI-Native Maturity Models" nav
@@ -75,7 +79,7 @@ export default function Layout({ title, seoVars, crumb, wide, bands, children })
             <Link href="/taxonomy" className="nav-secondary">AI Architecture Taxonomy</Link>
           </nav>
         </aside>
-        <main className={`stage${wide ? " stage--wide" : ""}${bands ? " stage--bands" : ""}`}>
+        <main id="main-content" tabIndex={-1} className={`stage${wide ? " stage--wide" : ""}${bands ? " stage--bands" : ""}`}>
           {/* OKF-TOGAF#275: on the home page, room for the logo at the top, so the heading flows around it. */}
           {route === "/" && <span className="ai-logo-room" aria-hidden="true" />}
           {crumb && <p className="crumb">{crumb}</p>}

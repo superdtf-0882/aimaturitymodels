@@ -7,17 +7,22 @@
 // lib/inline-marks.js turns paired ** and * into structure the view renders as
 // <strong> and <em>, with no HTML injected; an asterisk that does not pair stays
 // the character it is. Offline; the two model checks read the local clones at
-// the site's pins and are skipped where a clone is absent. Exit 1 on a failure.
+// the site's pins. Exit 1 on a failure; exit 2 where a model's folder or release is not there
+// (OKF-TOGAF#291: before it, this left those checks out and passed).
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
+const { folder, missing, notRun } = require("./model-folders");
 let bad = 0;
 const say = (ok, name, shown) => {
   console.log("  " + (ok ? "PASS" : "FAIL") + "  " + name.padEnd(66) + (shown || ""));
   if (!ok) bad = 1;
 };
 const root = path.join(__dirname, "..");
+const pins = fs.readFileSync(path.join(root, "lib/pins.js"), "utf8");
+const pin = (k) => (pins.match(new RegExp("const " + k + ' = "([0-9a-f]{40})"')) || [])[1];
+const apart = missing([["ai-native-ea-maturity-model", pin("EA_PINNED_COMMIT")], ["ai-native-product-marketing-maturity-model", pin("PRODUCT_MARKETING_PINNED_COMMIT")]]);
 let M = {};
 try { M = require("../lib/inline-marks"); } catch (e) { console.log("  FAIL  lib/inline-marks.js does not load: " + e.message.split("\n")[0]); bad = 1; }
 const P = M.parseMarks || (() => null);
@@ -55,17 +60,15 @@ say(!/aria-label=\{`[^`]*\$\{dim\.name\}/.test(view), "screen-reader labels use 
 
 console.log("--- the real models: no asterisk survives ---");
 const { readModelDimensions } = require("../lib/model-reader");
-const pins = fs.readFileSync(path.join(root, "lib/pins.js"), "utf8");
-const pin = (k) => (pins.match(new RegExp("const " + k + ' = "([0-9a-f]{40})"')) || [])[1];
-const show = (repo, ref, file) => { try { return execSync(`git show ${ref}:${file}`, { cwd: path.join(root, "..", repo), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r\n/g, "\n"); } catch { return ""; } };
-for (const [label, repo, key, file] of [
+const show = (repo, ref, file) => { try { return execSync(`git show ${ref}:${file}`, { cwd: folder(repo), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r\n/g, "\n"); } catch { return ""; } };
+if (apart) notRun("EA and Product Marketing, at the site's pins");
+else for (const [label, repo, key, file] of [
   // Read as the pages read them, through the family parser (OKF-TOGAF#205): the site's old
   // dimension reader was removed with PDLC's v1.2.5.
   ["EA", "ai-native-ea-maturity-model", "EA_PINNED_COMMIT", "ai_native_ea_maturity_model.md"],
   ["Product Marketing", "ai-native-product-marketing-maturity-model", "PRODUCT_MARKETING_PINNED_COMMIT", "ai_native_product_marketing_maturity_model.md"],
 ]) {
   const md = show(repo, pin(key), file);
-  if (!md) { console.log("  skip  " + label + ": no local clone at the pin"); continue; }
   const texts = [];
   for (const d of readModelDimensions(md).values()) {
     texts.push(d.name, d.desc, d.sustainment, ...Object.values(d.levels));
@@ -77,4 +80,4 @@ for (const [label, repo, key, file] of [
     marked.length + " marked, " + left.length + " left" + (left[0] ? ": " + left[0].slice(0, 60) : ""));
 }
 
-process.exitCode = bad;
+process.exitCode = bad || (apart ? 2 : 0);

@@ -13,12 +13,13 @@
 //   the model release the site pins (read from the local model clone, never
 //     fetched) is v1.4.0 as ruled: title, first paragraph, the four D1 and D3
 //     cells, a Roots section before the 2015 one, and the CHANGELOG entry.
-// Exit 1 on a failing case.
+// Exit 1 on a failing case; exit 2 where a model's folder or release is not there (OKF-TOGAF#291).
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
+const { folder, missing, notRun } = require("./model-folders");
 
 let bad = 0;
 const say = (ok, name, shown) => {
@@ -31,6 +32,10 @@ const body = (s, name) => { const m = s.match(new RegExp("export const " + name 
 
 const OLD = /product prioritization/i;
 const NEW_MODEL = "AI-Native Portfolio Prioritization Maturity Model";
+
+const pin = (read("lib/pins.js").match(/const PRIORITIZATION_PINNED_COMMIT = "([0-9a-f]{40})"/) || [])[1];
+const pdlcPin = (read("lib/pins.js").match(/const PDLC_PINNED_COMMIT = "([0-9a-f]{40})"/) || [])[1];
+const apart = missing([["ai-native-product-prioritization-maturity-model", pin], ["ai-native-pdlc-maturity-model", pdlcPin], ["ai-native-ea-maturity-model", "v1.1.2"]]);
 
 // --- the site's text
 console.log("--- the site's text ---");
@@ -73,8 +78,9 @@ say(route.includes('prioritization: { dimensionCount: 3, prompt: PRIORITIZATION_
 
 // --- the pinned model release
 console.log("--- the model release the site pins ---");
-const pin = (read("lib/pins.js").match(/const PRIORITIZATION_PINNED_COMMIT = "([0-9a-f]{40})"/) || [])[1];
-const clone = path.join(root, "..", "ai-native-product-prioritization-maturity-model");
+if (apart) notRun("the Portfolio Prioritization release, at the pin");
+else {
+const clone = folder("ai-native-product-prioritization-maturity-model");
 const at = (file) => { try { return execSync(`git show ${pin}:${file}`, { cwd: clone, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r\n/g, "\n"); } catch { return ""; } };
 // rev-list, not rev-parse v1.4.0^{commit}: Windows' shell strips the caret.
 // 2026-10-08 (OKF-TOGAF#169): the pin may move to a later patch of v1.4.
@@ -94,14 +100,16 @@ say(m.includes("In 2010, a colleague and I implemented enterprise wide portfolio
 const cl = at("CHANGELOG.md");
 say(/^## v1\.4\.0 — 2026-10-07$/m.test(cl), "CHANGELOG: a v1.4.0 entry");
 say(cl.includes("Scores against v1.3.0 remain comparable: no level's substance changed; D1 and D3 now name the portfolio, product and internal work alike, which the model always meant."), "CHANGELOG: the comparability line as ruled");
+}
 
 // --- the sibling models (2026-10-07, "Update the PDLC and EA mentions under
 // #167 -- David Facer, to CC in session"): the PDLC model's notes and two
 // deep-dives, read at the pin the site loads; the EA model's README, at its
 // release tag (the site does not load READMEs, so EA's pin does not move).
 console.log("--- the sibling models ---");
-const gitIn = (dir, args) => { try { return execSync("git " + args, { cwd: path.join(root, "..", dir), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r\n/g, "\n"); } catch { return ""; } };
-const pdlcPin = (read("lib/pins.js").match(/const PDLC_PINNED_COMMIT = "([0-9a-f]{40})"/) || [])[1];
+if (apart) notRun("the PDLC and EA models, by the new name");
+else {
+const gitIn = (dir, args) => { try { return execSync("git " + args, { cwd: folder(dir), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r\n/g, "\n"); } catch { return ""; } };
 const pdlcTag = gitIn("ai-native-pdlc-maturity-model", "describe --tags --abbrev=0 " + pdlcPin).trim();
 say(!!pdlcPin && /^v1\.(2\.[1-9]\d*|[3-9]\.\d+)$/.test(pdlcTag), "the PDLC pin is v1.2.1 or a later version", (pdlcPin || "").slice(0, 7) + " / " + pdlcTag);
 for (const f of ["ai_native_pdlc_maturity_model.md", "deep_dives/d5.md", "deep_dives/d11.md"]) {
@@ -113,6 +121,7 @@ for (const f of ["ai_native_pdlc_maturity_model.md", "deep_dives/d5.md", "deep_d
 }
 const eaReadme = gitIn("ai-native-ea-maturity-model", "show v1.1.2:README.md");
 say(!!eaReadme && !OLD.test(eaReadme) && eaReadme.includes(NEW_MODEL), "EA README at v1.1.2 names the new model");
+}
 
-console.log(bad ? "PORTFOLIO NAME SELF-TEST FAIL" : "PORTFOLIO NAME SELF-TEST PASS");
-process.exit(bad);
+console.log("PORTFOLIO NAME SELF-TEST " + (bad ? "FAIL" : apart ? "NOT COMPLETE" : "PASS"));
+process.exit(bad || (apart ? 2 : 0));

@@ -21,13 +21,18 @@
 // copies are the ones compared. SDLC and Product Marketing carry the 56bbb79 copy until their next
 // releases; every field the site reads from all five is the same through either (457-CC).
 //
+// From 2026-12-22 (OKF-TOGAF#291): two checks here held a model's commit as a fixed value, so moving the
+// pin broke them, as PDLC's move to v1.4.0 did. They now take the commit from lib/pins.js and check what
+// those lines were there to hold at any release: the pinned model, read as its page reads it, gives each
+// dimension the page shows, with five levels and four transitions.
+//
 // Usage: node scripts/model-parser-vendored-self-test.js [--offline]   (exit 1 on a failing case)
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { EA_PINNED_COMMIT, PDLC_PINNED_COMMIT } = require("../lib/pins");
+const { EA_PINNED_COMMIT, PDLC_PINNED_COMMIT, PDLC_D1_D3_SOURCE_COMMIT, PRIORITIZATION_PINNED_COMMIT } = require("../lib/pins");
 const { readSdlcDimensions, readModelDimensions } = require("../lib/model-reader");
 
 // The template's tools/model-parser.js at OKF-TOGAF c7259fb, line endings as LF.
@@ -101,14 +106,30 @@ const sha = (s) => crypto.createHash("sha256").update(String(s).replace(/\r\n/g,
   const body = (name) => (models.match(new RegExp("export (?:async )?function " + name + "\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n\\}")) || [])[1] || "";
   const prio = body("getPrioritizationFullModel");
   say(/readModelDimensions\(md\)/.test(prio) && !/parseTableModel\(/.test(prio), "#205: Prioritization's whole model is read through the family parser");
-  say(/const PRIORITIZATION_PINNED_COMMIT = "893feeb8588584ae940aa802e31a3a322199343c";/.test(fs.readFileSync(path.join(__dirname, "..", "lib", "pins.js"), "utf8")), "#205: Prioritization is pinned at v1.4.3 (893feeb)");
   // PDLC from v1.2.5 (OKF-TOGAF#205): the last model read through the family parser, so no page
   // calls the site's table reader or its old dimension reader.
   const pdlc = body("getPdlcFullModel");
   say(/readModelDimensions\(sharedMd, pdlcMd\)/.test(pdlc), "#205: PDLC's whole model is read through the family parser, D1-D3 from the layer");
-  say(/const PDLC_PINNED_COMMIT = "f694e6d71d19d0bdd55e4ffec2000ab7f95405d2";/.test(fs.readFileSync(path.join(__dirname, "..", "lib", "pins.js"), "utf8")), "#205, #221: PDLC is pinned at v1.3.0 (f694e6d), read as from v1.2.5");
   const oldCalls = (models.match(/(?<!function )\b(parseTableModel|parseDimensionLevels|normalizeSharedDimension)\(\w/g) || []);
   say(oldCalls.length === 0, "no page reads through the table reader or the old dimension reader", oldCalls.join(", ") || "none");
+
+  console.log("--- the pinned models, read whole ---");
+  if (process.argv.includes("--offline")) console.log("  NOT RUN  the pinned models are read over HTTPS");
+  else {
+    const file = async (repo, pin, name) => { const res = await fetch(RAW + repo + "/" + pin + "/" + name); return res.ok ? res.text() : ""; };
+    for (const [label, key, pin, files] of [
+      ["Prioritization", "PRIORITIZATION_DIMENSION_ORDER", PRIORITIZATION_PINNED_COMMIT, [["ai-native-product-prioritization-maturity-model", PRIORITIZATION_PINNED_COMMIT, "ai_native_product_prioritization_maturity_model.md"]]],
+      ["PDLC", "PDLC_DIMENSION_ORDER", PDLC_PINNED_COMMIT, [["ai-native-sdlc-maturity-model", PDLC_D1_D3_SOURCE_COMMIT, "shared_intelligence_layer.md"], ["ai-native-pdlc-maturity-model", PDLC_PINNED_COMMIT, "ai_native_pdlc_maturity_model.md"]]],
+    ]) {
+      const order = ((models.match(new RegExp("const " + key + " = \\[([^\\]]*)\\]")) || [])[1] || "").match(/D\d+/g) || [];
+      const texts = await Promise.all(files.map((f) => file(...f)));
+      let byId = new Map();
+      try { byId = readModelDimensions(...texts); } catch { /* reported below */ }
+      const whole = (d) => !!d && !!d.name && "ABCDE".split("").every((l) => d.levels[l]) && ["A-B", "B-C", "C-D", "D-E"].every((t) => d.transitions[t] && d.transitions[t].text && d.transitions[t].verification);
+      const short = order.filter((id) => !whole(byId.get(id)));
+      say(order.length > 0 && texts.every(Boolean) && short.length === 0, label + " at its pin, " + String(pin).slice(0, 7) + ": each dimension its page shows, whole", order.length + " dimensions" + (short.length ? "; not whole: " + short.join(", ") : ""));
+    }
+  }
 
   process.exitCode = bad;
 })();
