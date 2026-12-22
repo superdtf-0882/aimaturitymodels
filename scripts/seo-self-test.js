@@ -5,7 +5,7 @@
 // Holds: titles 60 characters or fewer, descriptions 158 or fewer, no two pages
 // sharing a description or a title; a canonical tag on every page naming its own
 // address; WebSite and Person on the home page and Article with its dates on the
-// long pages; the home page's definition directly under its heading; and a
+// long pages; the home page's definition directly under its first question; and a
 // Markdown copy's Link header naming its HTML page.
 //
 // Offline. With --built, the built pages as well (run after `next build`).
@@ -105,7 +105,7 @@ function built() {
     const home = pages.find((p) => p.route === "/");
     const types = home ? home.ld.map((x) => x && x["@type"]) : [];
     say(types.includes("WebSite") && types.includes("Person"), "the home page carries WebSite and Person", types.join(", "));
-    say(!!home && /<h1>[^<]*<\/h1><div class="dek-group"><p class="dek home-definition">An AI-native enterprise operating architecture is /.test(home.h), "the home definition sits directly under its heading");
+    say(!!home && /<h3>What is an AI-native enterprise operating architecture\?<\/h3><p>An AI-native enterprise operating architecture is /.test(home.h), "the home definition sits directly under its question (OKF-TOGAF#288)");
     const longPages = pages.filter((p) => seo.PUBLISHED.some(([re]) => re.test(p.route)));
     const noArticle = longPages.filter((p) => !p.ld.some((x) => x && x["@type"] === "Article" && /^\d{4}-\d{2}-\d{2}$/.test(x.datePublished) && x.headline === p.title));
     say(longPages.length >= 30 && noArticle.length === 0, "every long page carries Article with its published day", longPages.length + " long pages" + (noArticle.length ? "; missing: " + noArticle.map((p) => p.route).join(" ") : ""));

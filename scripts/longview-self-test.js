@@ -4,16 +4,17 @@
 // electric-motor block is replaced; C5 held back for now -- David Facer
 // 10/10/2026" (OKF TOGAF briefs/2026-10-01-svm-tranche-3/133-DT2, built in 184-CC).
 //
-// The home page opens on the long view: the positioning thesis PT-001 2.0 as
-// the spine, in the owner's words; six entries, one per buyer persona, picked
-// early by role and objective; the ratified claims but C5. 133-DT2 section 3.3's
+// /why-this-approach/ carries the long view (the home page did until OKF-TOGAF#288,
+// 12/22/2026): the positioning thesis PT-001 2.0 as the spine, in the owner's words;
+// six entries, one per buyer persona, picked by role and objective under the
+// argument, his choice of that day; the ratified claims but C5. 133-DT2 section 3.3's
 // conditions, checked here: real text in the served page; motion optional and
 // off under reduced motion; no supplier text (no attribute ids, no figures);
 // every proof link resolves; the old block gone. Whether the thesis matches
 // PT-001 at the accepted commit is checked practice-side (tools/mi-conformance.js
 // in OKF TOGAF): this site cannot read the private supplier.
 //
-// Offline. With --built, the built home page as well.
+// Offline. With --built, the built page as well.
 // Exit 1 on a failing case.
 "use strict";
 
@@ -74,18 +75,19 @@ const pageFile = (h) => fs.existsSync(path.join(root, "pages", h === "/" ? "inde
 const missing = hrefs.filter((h) => !(routes.has(h) && pageFile(h)) && !files.has(h));
 say(hrefs.length > 0 && missing.length === 0, "every link is a page or map file the site serves", hrefs.length + " link(s)" + (missing.length ? "; not found: " + missing.join(", ") : ""));
 
-console.log("--- the home page ---");
-const home = read("pages/index.js") || "";
-say(/from "\.\.\/lib\/longview"/.test(home), "the home page reads the long view from lib/longview.js");
-say(!/electric motor|shipping container/.test(home), "the electric-motor block is gone (the owner's word)");
-say(/className="longview-sort"/.test(home) && home.indexOf('className="longview-sort"') < home.indexOf('className="longview-spine"'), "the six-way sort comes early, before the spine");
+console.log("--- the page ---");
+const page = read("pages/why-this-approach.js") || "";
+say(/from "\.\.\/lib\/longview"/.test(page), "the page reads the long view from lib/longview.js");
+say(!/electric motor|shipping container/.test(page + read("pages/index.js")), "the electric-motor block is gone (the owner's word)");
+const at = (c) => page.indexOf('className="' + c + '"');
+say(at("longview-spine") > 0 && at("longview-spine") < at("longview-sort") && at("longview-sort") < at("longview-entries"), "the argument, then the six-way sort, then the entries it leads to");
 const css = read("styles/globals.css") || "";
 say(/scroll-behavior:\s*smooth/.test(css) && /@media \(prefers-reduced-motion: reduce\)[\s\S]{0,200}scroll-behavior:\s*auto/.test(css), "smooth scrolling, off under reduced motion");
 say(!/^\.thesis \{|^\.definition \{|^\.system-note \{/m.test(css), "the old block's styles are gone");
 
 if (process.argv.includes("--built")) {
-  console.log("--- the built home page: real text ---");
-  const html = read(".next/server/pages/index.html") || "";
+  console.log("--- the built page: real text ---");
+  const html = read(".next/server/pages/why-this-approach.html") || "";
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
   const text = html.replace(/<!-- -->/g, "");
   say(paras.every((p) => text.includes(esc(p.join(" ")))), "the thesis is in the served page");

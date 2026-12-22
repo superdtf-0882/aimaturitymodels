@@ -4,10 +4,12 @@
 // the search description -- David Facer 10/8/2026" (OKF TOGAF
 // briefs/2026-10-01-svm-tranche-3/126-DT2, built in 173-CC).
 //
-// The home page's heading and opening line are the practice introduction's
-// own first heading and first paragraph, read from lib/intros.js
-// PRACTICE_INTRO -- the text that opens /llms.txt -- so the two cannot drift.
-// The site-wide search description says the same opening line. The left-hand
+// The home page's heading and the line beneath it are the practice introduction's
+// own opening question and answer, read from lib/intros.js PRACTICE_INTRO -- the
+// text that opens /llms.txt -- so the two cannot drift. Until OKF-TOGAF#288
+// (12/22/2026) they were its first heading and paragraphs, which now open /llms.txt
+// and /ai alone, below the question. The search description of a page with none of
+// its own is the first of those paragraphs. The left-hand
 // navigation keeps "AI-Native Maturity Models", as the owner asked, so the site
 // still names what its address says.
 //
@@ -40,22 +42,24 @@ const OWNER_OPENING = [
   "This is what is demanded by the modern AI-Native Enterprise.",
 ];
 const OWNER_LEAD = OWNER_OPENING[0];
+// OKF-TOGAF#288: "Yes, I approve this opening for the introduction" (the owner, 12/22/2026).
+const OWNER_QUESTION = "Which should be the next AI investment, and how do we operate a reliable governance plane?";
+const OWNER_ANSWER = "The AI-native enterprise answers both questions from a single operating architecture: five open maturity models to decide which capability to build next, and Strata, a governance plane that defines how people and AI agents act on its behalf.";
 
 console.log("--- the source ---");
 const lines = intros.PRACTICE_INTRO.split("\n");
-say(lines[0] === "## " + OWNER_HEADING && lines[2] === OWNER_LEAD, "the introduction opens with the owner's heading and paragraph");
-say(intros.PRACTICE_HEADING === OWNER_HEADING, "PRACTICE_HEADING is the introduction's first heading", JSON.stringify(intros.PRACTICE_HEADING || null).slice(0, 50));
-say(intros.PRACTICE_LEAD === OWNER_LEAD, "PRACTICE_LEAD is its first paragraph", String((intros.PRACTICE_LEAD || "").length) + " chars");
-say(JSON.stringify(intros.PRACTICE_OPENING) === JSON.stringify(OWNER_OPENING), "PRACTICE_OPENING is the owner's three paragraphs, in order", String((intros.PRACTICE_OPENING || []).length) + " paragraph(s)");
-say(lines.slice(2, 7).join("\n") === OWNER_OPENING.join("\n\n") && /^\*\*/.test(lines[8] || ""), "and the introduction holds them before its first bold heading");
+say(lines[0] === "## " + OWNER_HEADING && lines[2] === OWNER_QUESTION && lines[4] === OWNER_ANSWER, "the introduction opens with the owner's heading, question and answer");
+say(intros.PRACTICE_QUESTION === OWNER_QUESTION && intros.PRACTICE_ANSWER === OWNER_ANSWER, "PRACTICE_QUESTION and PRACTICE_ANSWER are those two lines");
+say(intros.PRACTICE_LEAD === OWNER_LEAD, "PRACTICE_LEAD is the first of the owner's three paragraphs", String((intros.PRACTICE_LEAD || "").length) + " chars");
+say(lines.slice(6, 11).join("\n") === OWNER_OPENING.join("\n\n") && /^\*\*/.test(lines[12] || ""), "the three follow, unchanged, before its first bold heading");
 const src = read("lib/intros.js") || "";
-say(!src.includes('PRACTICE_HEADING = "') && !src.includes('PRACTICE_LEAD = "') && !src.includes('PRACTICE_OPENING = ["'), "all three are read from PRACTICE_INTRO, not typed a second time");
+say(!/PRACTICE_(QUESTION|ANSWER|LEAD) = "/.test(src), "all are read from PRACTICE_INTRO, not typed a second time");
 
 console.log("--- the home page ---");
 const home = read("pages/index.js") || "";
-say(/import \{[^}]*PRACTICE_HEADING[^}]*PRACTICE_OPENING[^}]*\} from "\.\.\/lib\/intros"/.test(home), "the home page imports the heading and the opening");
-say(home.includes("<h1>{PRACTICE_HEADING}</h1>"), "its heading is PRACTICE_HEADING");
-say(home.includes('{PRACTICE_OPENING.map((p, i) => <p className="dek" key={i}>{p}</p>)}'), "its opening is PRACTICE_OPENING, each paragraph in its own line");
+const words = read("lib/home.js") || "";
+say(/const \{ PRACTICE_QUESTION, PRACTICE_ANSWER \} = require\("\.\/intros"\)/.test(words) && !words.includes(OWNER_QUESTION), "lib/home.js reads the question and its answer from the introduction");
+say(/<h1[^>]*>\{HOME_QUESTION\}<\/h1>/.test(home), "the home page's heading is that question");
 say(!home.includes("A family of models, assessments, and governance artifacts"), "the old opening line is gone");
 
 console.log("--- the shared layout ---");
@@ -73,8 +77,9 @@ if (process.argv.includes("--built")) {
   console.log("--- the built pages ---");
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const idx = read(".next/server/pages/index.html") || "";
-  say(idx.includes("<h1>" + esc(OWNER_HEADING) + "</h1>"), "the built home page's heading");
-  say(OWNER_OPENING.every((p) => idx.includes('<p class="dek">' + esc(p) + "</p>")), "the built home page's opening, all three paragraphs");
+  say(new RegExp("<h1[^>]*>" + esc(OWNER_QUESTION).replace(/[?.]/g, "\\$&") + "</h1>").test(idx), "the built home page's heading");
+  const map = read("public/llms.txt") || "";
+  say(map.includes(["## " + OWNER_HEADING, OWNER_QUESTION, OWNER_ANSWER, ...OWNER_OPENING].join("\n\n")), "/llms.txt opens with the heading, the question, the answer and the three paragraphs");
   const dir = path.join(root, ".next", "server", "pages");
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".html") ? [path.join(d, e.name)] : []);

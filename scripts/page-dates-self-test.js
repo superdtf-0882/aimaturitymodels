@@ -28,7 +28,7 @@ try { table = require("../lib/page-dates.json"); } catch (e) { say(false, "lib/p
 const seo = require("../lib/seo");
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-const SITE_OWN = ["/eaokf/", "/functionmodels/pm/", "/functionmodels/productmarketing/", "/functionmodels/softwareengineering/", "/scored/", "/strata/", "/taxonomy/"];
+const SITE_OWN = ["/eaokf/", "/functionmodels/pm/", "/functionmodels/productmarketing/", "/functionmodels/softwareengineering/", "/scored/", "/strata/", "/taxonomy/", "/why-this-approach/"];
 const MODEL_FED = ["/ai/", "/models/sdlc/whole-model-view/", "/models/pdlc/deep-dive/d4/", "/models/ea/whole-model-view/", "/models/prioritization/strategic-value-matrix/", "/models/productmarketing/whole-model-view/"];
 
 console.log("--- which pages carry a date ---");

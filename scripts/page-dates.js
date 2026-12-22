@@ -39,6 +39,7 @@ const model = (rel, name) => (root) => JSON.stringify(require(path.join(root, re
 // gives a value read through the module that renders it.
 const SOURCES = {
   "/strata/": ["pages/strata.js", "lib/strataData.js"],
+  "/why-this-approach/": ["pages/why-this-approach.js", "lib/longview.js"],
   "/eaokf/": ["pages/eaokf.js", "lib/eaokfContent.js"],
   "/taxonomy/": ["pages/taxonomy.js", "lib/taxonomy.js", "lib/taxonomy-examples.json"],
   "/scored/": ["pages/scored.js", "lib/scored.js"],

@@ -26,5 +26,9 @@
   "/taxonomy/": {
     "date": "2026-12-15",
     "hash": "bd9f5c1ac41eb7bcee7c209457101cc03d4df9c13cd4486a5cb577f0bc66877f"
+  },
+  "/why-this-approach/": {
+    "date": "2026-12-22",
+    "hash": "5bcf72979fe9e81522e85fd54fb28d9be97ab2001a0d26ca27a1f2bc1df88ec4"
   }
 }

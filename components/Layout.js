@@ -9,7 +9,8 @@ import { ORIGIN, seoFor, structuredData } from "../lib/seo";
 // C-007 attribution pattern (portfolio-wide variant, DS-008b) applied to
 // this domain's own identity rather than aisdlc's.
 
-export default function Layout({ title, seoVars, crumb, wide, children }) {
+// `bands` (OKF-TOGAF#288): full-width bands in place of the reading column, on the home page.
+export default function Layout({ title, seoVars, crumb, wide, bands, children }) {
   // OKF-TOGAF#158: every page names the map that describes it, and a page
   // with a Markdown copy names that too (lib/mapRoutes.js holds the rules).
   const router = useRouter();
@@ -70,7 +71,7 @@ export default function Layout({ title, seoVars, crumb, wide, children }) {
             <Link href="/taxonomy" className="nav-secondary">AI Architecture Taxonomy</Link>
           </nav>
         </aside>
-        <main className={`stage${wide ? " stage--wide" : ""}`}>
+        <main className={`stage${wide ? " stage--wide" : ""}${bands ? " stage--bands" : ""}`}>
           {/* OKF-TOGAF#275: on the home page, room for the logo at the top, so the heading flows around it. */}
           {route === "/" && <span className="ai-logo-room" aria-hidden="true" />}
           {crumb && <p className="crumb">{crumb}</p>}

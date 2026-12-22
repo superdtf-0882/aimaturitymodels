@@ -1,117 +1,173 @@
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Layout from "../components/Layout";
-import { PRACTICE_HEADING, PRACTICE_OPENING } from "../lib/intros";
-import { HOME_DEFINITION } from "../lib/seo";
-import { LONGVIEW_THESIS_PARAGRAPHS, LONGVIEW_CLAIMS, LONGVIEW_ENTRIES } from "../lib/longview";
+import {
+  HOME_QUESTION, HOME_LINE, HOME_CARDS, HOME_EXAMPLE, HOME_APPLIED, HOME_MODELS, HOME_STRATA, HOME_WHY,
+  HOME_ANSWERS_TITLE, HOME_ANSWERS,
+} from "../lib/home";
+import { LONGVIEW_THESIS_PARAGRAPHS } from "../lib/longview";
 
-// 2026-10-08, OKF-TOGAF#172 (126-DT2): the heading and opening line are the
-// practice introduction's own first heading and paragraph, read from
-// lib/intros.js -- the owner's words. The left-hand navigation keeps
-// "AI-Native Maturity Models".
+// OKF-TOGAF#288, on the owner's line of 12/22/2026: the home page opens with his question,
+// offers two ways in, walks one worked example through both, and answers nine questions.
+// Its words are in lib/home.js, which the AI-reader files read too. The design is DTOG's
+// work package (OKF TOGAF briefs/2026-12-22-aimm-homepage/), from Codex's prototype.
 //
-// 2026-12-12, OKF TOGAF 1476-CC: the opening is the owner's three paragraphs, all
-// shown here by his choice, each its own line under the heading.
+// WHAT IT REPLACED. The practice introduction's heading and opening paragraphs
+// (OKF-TOGAF#172, #282) still open /llms.txt and /ai; the long view (OKF-TOGAF#173)
+// moved whole to /why-this-approach/, and one paragraph of it stays here. This file's
+// git history holds the record of the wheel and the thesis block before those.
 //
-// 2026-10-10, OKF-TOGAF#173 (WP-LONGVIEW-01, 133-DT2): THE LONG VIEW replaces
-// the thesis block below ("the electric-motor block is replaced", the owner's
-// word). Its spine is the positioning thesis PT-001 2.0 and its claims, the
-// owner's words; its six entries are CC's draft for his approval. All of it
-// lives in lib/longview.js and is rendered as real text, so the AI-reader map,
-// the sitemap and a reader with scripts off all get the whole of it. The
-// record of the thesis block, which itself replaced the wheel, follows.
+// THE THREE OUTCOMES all show until the script runs, so a reader with scripts off, or an
+// AI reader, gets every one; then the choice shows one at a time.
 
-// THE WHEEL IS RETIRED (2026-09-21). It was five entry points on a
-// drag-spun circle (issues #9, #31, #37). What retired it is not taste:
-// its five destinations -- /models, /assessments, /functionmodels,
-// /strata, /eaokf -- were a STRICT SUBSET of the six in the rail nav
-// beside it (components/Layout.js, which also carries /vellum). Measured
-// on the served page, not just in this source: wheel-minus-rail is the
-// empty set. So the page's most valuable space reached strictly fewer
-// destinations than the navigation next to it, while spending a drag
-// handler, a 500ms arrival spin and a session key to do it -- and its own
-// copy had to explain itself ("Click and drag the wheel to spin it").
-//
-// WHAT REPLACES IT is the argument the family exists to make. Every word
-// of the copy below is David's own, carried verbatim from the prototype
-// he authored 2026-09-18 (71,417 chars, 21:29). CC changed no word of it.
-// The prototype's links were absolute https://aimaturitymodels.com/ URLs
-// -- an artifact of saving a page from a browser, not a design choice --
-// and are Next <Link> hrefs here. That is a transport fix, not an edit.
-//
-// GOVERNED RECORD: OKF TOGAF, briefs/2026-09-19-capture-and-admission/
-// 24-DT2 section 1. Recorded under STD-SVM-01 as a DATED GATE -- "expires
-// 2026-09-21, act regardless of rank" -- and deliberately NOT scored to
-// the top of the Strategic Value Matrix: a deadline is not value, and
-// bending a merit cell to encode a schedule is the unnatural act R3
-// exists to prevent. Urgency got its own channel instead.
-//
-// DELETED DELIBERATELY RATHER THAN ORPHANED, because the wheel was this
-// page's only interactive element and its parts outlive it silently:
-// DRAG_SENSITIVITY, CLICK_MOVE_THRESHOLD_PX, BASE_ANGLES, the ring path,
-// SPIN_DURATION_MS, the `aimm-hub-spun` sessionStorage key and its
-// prefers-reduced-motion guard, all five pointer handlers, and the
-// .hub-* rules in styles/globals.css. This file no longer needs useState,
-// useRef, useEffect, useRouter or the NODES table, and is now static.
+function More({ href, children }) {
+  return <Link className="more" href={href}>{children} <span aria-hidden="true">→</span></Link>;
+}
+
+function Decision({ decision, outcomes }) {
+  const [ready, setReady] = useState(false);
+  const [chosen, setChosen] = useState(outcomes[0].id);
+  useEffect(() => setReady(true), []);
+  return (
+    <article className="decision" aria-labelledby="decision-heading">
+      <p className="label">{decision.label}</p>
+      <h3 id="decision-heading">{decision.title}</h3>
+      <p>{decision.intro}</p>
+      <fieldset hidden={!ready}>
+        <legend>{decision.legend}</legend>
+        <div className="choices">
+          {outcomes.map((o) => (
+            <label className="choice" key={o.id}>
+              <input type="radio" name="scenario" value={o.id} checked={chosen === o.id} onChange={() => setChosen(o.id)} />
+              {o.choice}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div aria-live="polite" aria-atomic="true">
+        {outcomes.map((o) => (
+          <div className={"outcome" + (o.refused ? " refused" : "")} data-outcome={o.id} key={o.id} hidden={ready && chosen !== o.id}>
+            <h4>{o.title}</h4>
+            <p>{o.text}</p>
+          </div>
+        ))}
+      </div>
+      <p className="after">{decision.after}</p>
+      <More href={decision.href}>{decision.cta}</More>
+    </article>
+  );
+}
+
+function Column({ id, column }) {
+  return (
+    <article id={id} aria-labelledby={id + "-heading"}>
+      <h2 id={id + "-heading"}>{column.title}</h2>
+      <p className="intro">{column.intro}</p>
+      {column.links && (
+        <ul className="links">
+          {column.links.map((l) => (
+            <li key={l.href}><Link href={l.href}>{l.name}{l.short && <small>{l.short}</small>}</Link></li>
+          ))}
+        </ul>
+      )}
+      <div className="row">{column.more.map((m) => <More href={m.href} key={m.href}>{m.cta}</More>)}</div>
+      <div className="sub">
+        <h3>{column.sub.title}</h3>
+        <p>{column.sub.text}</p>
+        <div className="row">{column.sub.more.map((m) => <More href={m.href} key={m.href}>{m.cta}</More>)}</div>
+      </div>
+    </article>
+  );
+}
 
 export default function Home() {
   return (
-    <Layout title="Home">
-      <h1>{PRACTICE_HEADING}</h1>
-      {/* Search copy, phase one (lib/seo.js): the one-sentence definition directly
-          under the heading, so a search engine or an assistant can lift it whole.
-          The owner's three paragraphs follow it unchanged. */}
-      <div className="dek-group">
-        <p className="dek home-definition">{HOME_DEFINITION}</p>
-        {PRACTICE_OPENING.map((p, i) => <p className="dek" key={i}>{p}</p>)}
-      </div>
-
-      <nav className="longview-sort" aria-label="Find your way in">
-        <p className="longview-sort-lead">Find your way in</p>
-        <ul>
-          {LONGVIEW_ENTRIES.map((e) => (
-            <li key={e.id}>
-              <a href={"#" + e.id}>
-                <span className="role">{e.role}</span>
-                <span className="objective">{e.objective}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <section className="longview-spine" aria-labelledby="spine-heading">
-        <h2 id="spine-heading">The argument</h2>
-        {LONGVIEW_THESIS_PARAGRAPHS.map((p, i) => (
-          <p key={i}>{p.join(" ")}</p>
-        ))}
-      </section>
-
-      <section className="longview-entries" aria-label="By role">
-        {LONGVIEW_ENTRIES.map((e) => (
-          <article className="longview-entry" id={e.id} key={e.id}>
-            <h3><span className="role">{e.role}</span>: {e.objective}</h3>
-            <p className="opening">{e.opening}</p>
-            <p>{e.body}</p>
-            <ul className="proof">
-              {e.proof.map((p) => (
-                <li key={p.href}>
-                  {/\.(txt|md)$/.test(p.href) ? <a href={p.href}>{p.label} →</a> : <Link href={p.href}>{p.label} →</Link>}
-                </li>
+    <Layout title="Home" bands>
+      <div className="home">
+        <section className="band hero" aria-labelledby="home-heading">
+          <div className="wrap">
+            <h1 id="home-heading">{HOME_QUESTION}</h1>
+            <p className="intro">{HOME_LINE.before}<a href={HOME_LINE.href}>{HOME_LINE.term}</a>{HOME_LINE.after}</p>
+            <div className="entries">
+              {HOME_CARDS.map((c) => (
+                <article className={"entry " + c.id} key={c.id}>
+                  <span className="label">{c.label}</span>
+                  <h2>{c.title}</h2>
+                  <p>{c.text}</p>
+                  <a className="btn" href={c.href}>{c.cta} <span aria-hidden="true">→</span></a>
+                </article>
               ))}
-            </ul>
-            <p className="understood"><span>You have understood it when you can say:</span>{e.understood}</p>
-          </article>
-        ))}
-      </section>
+            </div>
+            <a className="jump" href="#worked-example">See both in one worked example <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
 
-      <section className="longview-claims" aria-labelledby="claims-heading">
-        <h2 id="claims-heading">What the practice holds to</h2>
-        <ul>
-          {LONGVIEW_CLAIMS.map((c) => (
-            <li key={c.id}>{c.title} <Link href={c.href}>{c.proof} →</Link></li>
-          ))}
-        </ul>
-      </section>
+        <section className="band raised" id="worked-example" aria-labelledby="example-heading">
+          <div className="wrap example">
+            <div>
+              <p className="label">{HOME_EXAMPLE.label}</p>
+              <h2 id="example-heading">{HOME_EXAMPLE.title}</h2>
+              <p className="intro">{HOME_EXAMPLE.intro}</p>
+              <dl className="steps">
+                {HOME_EXAMPLE.steps.map((s) => (
+                  <div key={s.term}>
+                    <dt>{s.term}</dt>
+                    <dd>{s.text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <More href={HOME_EXAMPLE.href}>{HOME_EXAMPLE.cta}</More>
+            </div>
+            <Decision decision={HOME_EXAMPLE.decision} outcomes={HOME_EXAMPLE.outcomes} />
+          </div>
+        </section>
+
+        <section className="band" id="applied" aria-labelledby="applied-heading">
+          <div className="wrap">
+            <h2 id="applied-heading">{HOME_APPLIED.title}</h2>
+            <p className="intro">{HOME_APPLIED.intro}</p>
+            <div className="pair">
+              {HOME_APPLIED.cards.map((c) => (
+                <article className="card" key={c.href}>
+                  <h3>{c.title}</h3>
+                  <p>{c.text}</p>
+                  <More href={c.href}>{c.cta}</More>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="band raised" aria-label="The maturity models and Strata">
+          <div className="wrap columns">
+            <Column id="maturity-models" column={HOME_MODELS} />
+            <Column id="strata" column={HOME_STRATA} />
+          </div>
+        </section>
+
+        <section className="band why" id="why" aria-labelledby="why-heading">
+          <div className="wrap">
+            <h2 id="why-heading">{HOME_WHY.title}</h2>
+            <p>{LONGVIEW_THESIS_PARAGRAPHS[0].join(" ")}</p>
+            <More href={HOME_WHY.href}>{HOME_WHY.cta}</More>
+          </div>
+        </section>
+
+        <section className="band raised" id="questions" aria-labelledby="questions-heading">
+          <div className="wrap">
+            <h2 id="questions-heading">{HOME_ANSWERS_TITLE}</h2>
+            <div className="answers">
+              {HOME_ANSWERS.map((x) => (
+                <article className="answer" id={x.id} key={x.id}>
+                  <h3>{x.q}</h3>
+                  <p>{x.a}</p>
+                  <More href={x.href}>{x.cta}</More>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
     </Layout>
   );
 }
