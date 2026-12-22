@@ -36,8 +36,9 @@ console.log("--- the copy ---");
   say(longD.length === 0, "every table description is 158 characters or fewer", longD.map(([r]) => r).join(" "));
   const d = entries.map(([, v]) => v.description);
   say(new Set(d).size === d.length, "no two table pages share a description", d.length + " pages");
-  say(seo.HOME_DEFINITION.startsWith("An AI-native enterprise operating architecture is "), "the home definition opens with the term itself");
-  say(/where an enterprise stands/.test(seo.HOME_DEFINITION) && /most profitably next/.test(seo.HOME_DEFINITION), "and says where an enterprise stands and the next investment");
+  // The owner's copy of 2026-12-22 (OKF-TOGAF#288), typed here so a change to it is a choice.
+  const DEFINITION = "The AI-native enterprise operating architecture is an ontology-first way to run an enterprise from a machine-readable, governed record. People and AI agents work from this single source of truth. Agents parse it into an in-memory graph and traverse it in milliseconds to find and read the architecture guidance relevant to their work. Strata defines who may take consequential action, within what limits, which intent the action serves, and what evidence the system admitting the action must record. The maturity models help you assess how work operates today and identify what it would take to reach the next level of maturity. The Strategic Value Matrix helps you decide which improvements to fund by comparing their value, effort, risk, and dependencies.";
+  say(seo.HOME_DEFINITION === DEFINITION, "the home definition is the owner's copy, word for word");
   say(/where you stand and the most profitable next investment/.test(seo.PAGES["/assessments/"].description), "the assessments description says the same");
   const a = seo.seoFor("/models/sdlc/assessment/", { n: 13 });
   say(!!a && a.title === "AI-Native SDLC Maturity Assessment: Self-Score 13 Dimensions", "an assessment's title follows the pattern", a && a.title);
@@ -105,7 +106,9 @@ function built() {
     const home = pages.find((p) => p.route === "/");
     const types = home ? home.ld.map((x) => x && x["@type"]) : [];
     say(types.includes("WebSite") && types.includes("Person"), "the home page carries WebSite and Person", types.join(", "));
-    say(!!home && /<h3>What is an AI-native enterprise operating architecture\?<\/h3><p>An AI-native enterprise operating architecture is /.test(home.h), "the home definition sits directly under its question (OKF-TOGAF#288)");
+    // Read from HOME_DEFINITION, as the page writes it, so a rewrite of the answer cannot strand this check.
+    const asHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+    say(!!home && home.h.includes("<h3>What is an AI-native enterprise operating architecture?</h3><p>" + asHtml(seo.HOME_DEFINITION) + "</p>"), "the home definition, whole, sits directly under its question (OKF-TOGAF#288)");
     const longPages = pages.filter((p) => seo.PUBLISHED.some(([re]) => re.test(p.route)));
     const noArticle = longPages.filter((p) => !p.ld.some((x) => x && x["@type"] === "Article" && /^\d{4}-\d{2}-\d{2}$/.test(x.datePublished) && x.headline === p.title));
     say(longPages.length >= 30 && noArticle.length === 0, "every long page carries Article with its published day", longPages.length + " long pages" + (noArticle.length ? "; missing: " + noArticle.map((p) => p.route).join(" ") : ""));

@@ -73,6 +73,7 @@ say(answers.length === 9 && answers.every((a) => a.a && a.a.length > 80 && a.hre
 say(!!answers[0] && answers[0].a === HOME_DEFINITION, "the first answer is HOME_DEFINITION");
 const homeSrc = read("lib/home.js") || "";
 say(homeSrc.length > 0 && !homeSrc.includes("ontology-first way to run an enterprise") && /HOME_DEFINITION/.test(homeSrc), "read from lib/seo.js, never typed a second time");
+say(/^\.home \.answer:first-child \{ grid-column: 1 \/ -1; \}$/m.test((read("styles/globals.css") || "").replace(/\r/g, "")), "the first answer runs the full width, so the other eight pair up (the owner, 2026-12-22)");
 say(outcomes.map((o) => o.id).join(",") === OUTCOMES.join(","), "three outcomes: within scope, outside it, authority revoked", outcomes.map((o) => o.id).join(","));
 
 console.log("--- the example's version ---");
