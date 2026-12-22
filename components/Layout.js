@@ -3,7 +3,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { copyFor, mapFor, normalize } from "../lib/mapRoutes";
 import { PRACTICE_LEAD } from "../lib/intros";
-import { ORIGIN, seoFor, structuredData } from "../lib/seo";
+import { ORIGIN, PREVIEW, seoFor, structuredData } from "../lib/seo";
 import { skipToContent } from "../lib/skip-to-content";
 
 // DS-004 (breadcrumb + back-link), DS-005 (no new tabs, all Link-based),
@@ -24,12 +24,24 @@ export default function Layout({ title, seoVars, crumb, wide, bands, children })
   const notFound = router.pathname === "/404";
   const seo = notFound ? null : seoFor(route, seoVars);
   const ld = seo ? structuredData(route, seo) : [];
+  const pageTitle = seo ? seo.title : title ? `${title} — AI-Native Maturity Models` : "AI-Native Maturity Models";
   return (
     <>
       <Head>
-        <title>{seo ? seo.title : title ? `${title} — AI-Native Maturity Models` : "AI-Native Maturity Models"}</title>
+        <title>{pageTitle}</title>
         <meta name="description" content={seo ? seo.description : PRACTICE_LEAD} />
         {!notFound && <link rel="canonical" href={ORIGIN + route} />}
+        {/* OKF-TOGAF#294: what a shared link shows. The words are the two above, not written again. */}
+        <meta property="og:site_name" content="AI-Native Maturity Models" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={seo ? seo.description : PRACTICE_LEAD} />
+        {!notFound && <meta property="og:url" content={ORIGIN + route} />}
+        <meta property="og:image" content={ORIGIN + PREVIEW.path} />
+        <meta property="og:image:width" content={String(PREVIEW.width)} />
+        <meta property="og:image:height" content={String(PREVIEW.height)} />
+        <meta property="og:image:alt" content={PREVIEW.alt} />
+        <meta name="twitter:card" content="summary_large_image" />
         {ld.map((d, i) => (
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, "\\u003c") }} />
         ))}

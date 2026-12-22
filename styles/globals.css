@@ -166,6 +166,8 @@ h2 { font-family: var(--serif); font-size: 22px; margin: 40px 0 14px; }
 .dek-group .dek { margin: 0 0 12px; }
 .dek-group .dek:last-child { margin-bottom: 0; }
 p { max-width: 66ch; }
+.strata-conditions { max-width: 66ch; }
+.strata-conditions li { margin: 0 0 6px; }
 .section-divider { border: none; border-top: 1px solid var(--line); margin: 36px 0; }
 
 .model-list { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 32px; }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import Layout from "../components/Layout";
 import useAddressState from "../components/useAddressState";
-import { STRATA } from "../lib/strataData";
+import { STRATA, STRATA_CONDITIONS } from "../lib/strataData";
 
 const { strata } = require("../lib/address-codecs");
 
@@ -200,6 +200,16 @@ export default function Strata() {
         Describing a deployment is not deploying. Writing
         &ldquo;approved&rdquo; into a document is not approval.
       </p>
+
+      {/* OKF-TOGAF#293: the five conditions the home page's sixth answer names, linked to by this id. */}
+      <h2 id={STRATA_CONDITIONS.id}>{STRATA_CONDITIONS.title}</h2>
+      <p>{STRATA_CONDITIONS.lead}</p>
+      <ul className="strata-conditions">
+        {STRATA_CONDITIONS.items.map((c) => (
+          <li key={c.name}><strong>{c.name}.</strong> {c.text}</li>
+        ))}
+      </ul>
+      <p>{STRATA_CONDITIONS.after}</p>
 
       <h2>Structural validity and semantic validity</h2>
       <p>
