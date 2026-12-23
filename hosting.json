@@ -1,0 +1,8 @@
+{
+  "project": "aimaturitymodels",
+  "rootDirectory": ".",
+  "nodeVersion": "24.x",
+  "domains": ["aimaturitymodels.com"],
+  "environmentNames": ["MODEL_FOLDERS", "OPENAI_API_KEY", "REDIS_URL", "VERCEL_ENV", "VERCEL_GIT_COMMIT_MESSAGE", "VERCEL_GIT_COMMIT_SHA"],
+  "notShown": ["the production branch", "the linked repository", "the login in front of previews"]
+}
