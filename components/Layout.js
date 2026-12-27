@@ -5,6 +5,7 @@ import { copyFor, mapFor, normalize } from "../lib/mapRoutes";
 import { PRACTICE_LEAD } from "../lib/intros";
 import { ORIGIN, PREVIEW, seoFor, structuredData } from "../lib/seo";
 import { skipToContent } from "../lib/skip-to-content";
+import { closeMenu } from "../lib/phone-menu";
 
 // DS-004 (breadcrumb + back-link), DS-005 (no new tabs, all Link-based),
 // C-007 attribution pattern (portfolio-wide variant, DS-008b) applied to
@@ -57,6 +58,11 @@ export default function Layout({ title, seoVars, crumb, wide, bands, children })
       <a className="skip-link" href="#main-content" onClick={skipToContent}>Skip to content</a>
       <div className="shell">
         <aside className="rail">
+          {/* OKF-TOGAF#295: on a phone the page comes first and this button opens the menu, the one copy of it below.
+              The browser's own popover does the opening and closing, so it needs no script, and the browser tells
+              assistive technology whether the menu is open. Above 760px the button is not there and the menu is
+              as it was (globals.css). */}
+          <button type="button" className="menu-button" popovertarget="site-menu">Menu</button>
           {/* OKF-TOGAF#129: this link and the "AI-Native Maturity Models" nav
               item below carried the SAME accessible name and went to DIFFERENT
               places -- this one home, that one to /models. A reader navigating
@@ -71,7 +77,7 @@ export default function Layout({ title, seoVars, crumb, wide, bands, children })
               AI-Native Maturity Models
             </Link>
           </p>
-          <nav>
+          <nav id="site-menu" popover="auto" onClick={closeMenu}>
             {/* Issue #36: dropped the "Explore"/"Function Models"/
                 "Foundation" group labels and captions entirely -- David's
                 own principle, applied consistently: "the content can

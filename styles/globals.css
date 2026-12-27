@@ -119,6 +119,17 @@ a { color: var(--blue); }
    start, which is why they were never affected. */
 .rail-title a { color: var(--ink); text-decoration: none; display: inline-block; }
 .rail nav { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+/* OKF-TOGAF#295: the menu is a popover, for the phone's button. The browser gives every popover a frame, a colour and
+   a place of its own; this takes them back off, so above 760px the menu is as it was. The phone's rules are below
+   the badge's. */
+.rail nav {
+  position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0;
+  border: 0; overflow: visible; color: inherit; background: none;
+}
+/* A phone turned on its side with the menu open can be wider than 760px. The open menu then takes the place the
+   menu has in the rail, below the site's name. */
+.rail nav:popover-open { position: fixed; top: 105px; left: 18px; width: 203px; }
+.menu-button { display: none; }
 .rail nav a { color: var(--ink-soft); text-decoration: none; padding: 7px 9px; border-radius: 6px; display: block; }
 .rail nav a:hover { background: var(--paper-raised); }
 .rail nav a.nav-secondary { font-size: 12.5px; color: var(--muted); padding-top: 5px; padding-bottom: 5px; }
@@ -798,6 +809,35 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
    measured from the window's corner, as the logo is). */
 .ai-logo-room { float: right; width: 270px; height: 150px; margin: 0 0 0 16px; }
 @media (min-width: 1500px) { .ai-logo-room { display: none; } }
+
+/* OKF-TOGAF#295: on a phone the page comes first and the menu is one tap away. The button, the site's name and the
+   Feed AI button share one 48px bar, and the open menu lies over the page. Only for a browser that has popovers:
+   one without them shows the menu open above the page, as every phone did before. The !important on the bar's
+   height answers the one in the 760px rules at the top of this file. */
+@supports selector(:popover-open) {
+  /* A tap beside the open menu closes it. The browser would also hand that tap to what is under it, a grade in an
+     assessment among them, so while the menu is open the page takes none. At any width: a phone can be turned. */
+  body:has(.rail nav:popover-open) :is(main, .rail-title, .ai-feed-badge) { pointer-events: none; }
+  @media (max-width: 760px) {
+    .rail {
+      display: flex; align-items: center; gap: 12px; height: 48px !important; padding: 0 10px;
+      border-right: 0; border-bottom: 1px solid var(--line); overflow: visible;
+    }
+    .rail-title { flex: 1; margin: 0; font-size: 16px; line-height: 1.15; }
+    .menu-button {
+      display: block; height: 34px; padding: 0 13px; border-radius: 100px;
+      border: 1px solid var(--muted); background: var(--paper-raised); color: var(--ink);
+      font: 600 13px var(--sans); cursor: pointer;
+    }
+    .menu-button:focus-visible { outline: 2px solid var(--vp004-fill); outline-offset: 2px; }
+    .rail nav:not(:popover-open) { display: none; }
+    .rail nav:popover-open { position: absolute; top: 48px; left: 0; right: 0; width: auto; padding: 8px 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper-raised); font-size: 16px; }
+    .rail nav:popover-open a { padding: 11px 12px; }
+    .rail nav:popover-open a.nav-secondary { font-size: 14.5px; padding: 11px 12px 11px 26px; }
+    .rail nav::backdrop { background: rgba(0, 0, 0, 0.55); }
+    .stage:not(.stage--bands) { padding-top: 26px; }
+  }
+}
 
 /* Issue #15: the AI-readable digest page. Raw markdown in a scrollable
    monospace pane -- deliberately not re-rendered as HTML, since the
