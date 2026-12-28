@@ -22,13 +22,12 @@
 const yaml = require("js-yaml");
 const { PRIORITIZATION_PINNED_COMMIT } = require("../lib/pins");
 const { runConformance } = require("../lib/svmCore");
+const { fetchText } = require("../lib/fetchText");
 
 const URL = `https://raw.githubusercontent.com/superdtf-0882/ai-native-product-prioritization-maturity-model/${PRIORITIZATION_PINNED_COMMIT}/svm_conformance.yml`;
 
 async function main() {
-  const res = await fetch(URL);
-  if (!res.ok) throw new Error(`could not fetch the conformance cases (${res.status}) from ${URL}`);
-  const doc = yaml.load(await res.text());
+  const doc = yaml.load(await fetchText(URL, `the conformance cases from ${URL}`));
   const results = runConformance(doc.cases);
   for (const r of results) console.log(`  ${r.ok ? "PASS" : "FAIL"}  ${r.name.padEnd(10)} ${r.run.padEnd(17)} ${r.detail}`);
   const failed = results.filter((r) => !r.ok);
