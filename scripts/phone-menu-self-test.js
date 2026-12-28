@@ -18,6 +18,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { rulesOf, value } = require("./css-rules");
 
 let bad = 0;
 const say = (ok, name, shown) => {
@@ -29,46 +30,7 @@ const read = (p) => { try { return fs.readFileSync(path.join(root, p), "utf8").r
 
 const LINKS = ["/models AI-Native Maturity Models", "/assessments Maturity Model Assessments", "/functionmodels Function Models", "/strata Strata",
   "/eaokf Enterprise Architecture OKF", "/vellum Vellum &amp; Seminum", "/taxonomy AI Architecture Taxonomy"];
-const POPOVERS = "@supports selector(:popover-open)";
 const TAPS = "body:has(.rail nav:popover-open) :is(main, .rail-title, .ai-feed-badge) { pointer-events: none; }";
-
-// The styles as a list of { sel, body, when }, `when` being the @media and @supports conditions around the rule.
-function rulesOf(css) {
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  const out = [], when = [];
-  let from = 0;
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] === ";" && !when.some((w) => w === null)) from = i + 1;
-    if (text[i] === "{") {
-      const head = text.slice(from, i).trim();
-      if (/^@(media|supports)/.test(head)) { when.push(head); from = i + 1; continue; }
-      const end = text.indexOf("}", i);
-      if (!head.startsWith("@")) for (const sel of head.split(/,(?![^(]*\))/)) out.push({ sel: sel.trim(), body: text.slice(i + 1, end), when: [...when] });
-      if (head.startsWith("@")) { let depth = 1, j = i + 1; while (depth && j < text.length) { if (text[j] === "{") depth++; if (text[j] === "}") depth--; j++; } i = j - 1; } else i = end;
-      from = i + 1;
-    } else if (text[i] === "}") { when.pop(); from = i + 1; }
-  }
-  return out;
-}
-// Does a rule apply at this width, in a browser with or without popovers? A condition this does not know: no.
-const applies = (r, width, popovers) => r.when.every((w) => {
-  if (w === POPOVERS) return popovers;
-  const m = w.match(/^@media \((max|min)-width: (\d+)px\)$/);
-  return m ? (m[1] === "max" ? width <= +m[2] : width >= +m[2]) : false;
-});
-// What a property ends up as for a set of selectors, the last named being the strongest.
-const value = (rules, sels, prop, width, popovers) => {
-  let got = null, rank = -1;
-  for (const r of rules) {
-    const at = sels.indexOf(r.sel);
-    if (at < 0 || !applies(r, width, popovers)) continue;
-    const m = r.body.match(new RegExp("(?:^|[;\\s])" + prop + ":\\s*([^;]+)"));
-    if (!m) continue;
-    const mine = at + (/!important/.test(m[1]) ? 100 : 0);
-    if (mine >= rank) { got = m[1].replace("!important", "").trim(); rank = mine; }
-  }
-  return got;
-};
 
 const CHECKS = {
   "one menu, with the seven links it had, in their order": ({ layout }) => {
