@@ -121,7 +121,7 @@ check(attempt(() => E.readoutBody("## Executive Readout\r\n\r\nText.")) === "Tex
 const dlOne = attempt(() => E.downloadMd({ readout: "# Executive Readout\n\n## Executive Summary\n\nText.", scores: null, reasons: {}, version: null }, "AI-Native SDLC Maturity Model", "https://example.org/model")) || "";
 check((dlOne.match(/Executive Readout/g) || []).length === 1, "the download says \"Executive Readout\" once");
 const roOne = read("components/ExecutiveReadout.js");
-check(/<ReactMarkdown>\{readoutBody\(readout\)\}<\/ReactMarkdown>/.test(roOne), "the page shows the readout without its leading heading");
+check(/<ReactMarkdown components=\{\{ h1: "h2" \}\}>\{readoutBody\(readout\)\}<\/ReactMarkdown>/.test(roOne), "the page shows the readout without its leading heading");
 
 // 6. The readout service.
 const diag = read("pages/api/diagnostic.js");

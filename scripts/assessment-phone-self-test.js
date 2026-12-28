@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Self-test for the assessments on a phone (OKF-TOGAF#307): each question can be read, every grade chosen and the
-// assessment finished, with nothing cut off at the side. Above 760px the page is as it was.
+// assessment finished, with nothing cut off at the side. Since OKF-TOGAF#308 a screen up to 950px wide, such as an
+// iPad held upright, has the same layout: beside the list, seven grades have room at their full size only above that
+// (the owner's choice, 2026-12-27). Above 950px the page is as it was.
 //
 // HOW IT IS BUILT, since the checks below follow from it: on a phone the list of dimensions folds into one line above
 // the question, with an arrow on each side (the owner's choice, 2026-12-27). The line opens the list. An arrow and a
@@ -27,7 +29,7 @@ const say = (ok, name, shown) => {
 const root = path.join(__dirname, "..");
 const read = (p) => { try { return fs.readFileSync(path.join(root, p), "utf8").replace(/\r\n/g, "\n"); } catch { return ""; } };
 
-const PHONE = [320, 375, 430, 760], WIDE = [761, 1280];
+const PHONE = [320, 375, 430, 760, 768, 834, 950], WIDE = [951, 1280];
 const LIST = [".assess-left", ".assess-left.is-open"];
 const part = (page, from, to) => { const a = page.indexOf(from), z = page.indexOf(to, a); return a < 0 || z < 0 ? "" : page.slice(a, z); };
 const fold = (page) => part(page, '<div className="assess-fold"', '<div className="assess-body">');
@@ -76,9 +78,9 @@ const CHECKS = {
     page.replace(/\s+/g, " ").includes('select any dimension{" "} <span className="assess-wide">on the left</span><span className="assess-narrow">from the list</span>.')
       && at(rules, [".assess-wide"], "display", PHONE, "none") && at(rules, [".assess-narrow"], "display", PHONE, "inline")
       && at(rules, [".assess-wide"], "display", WIDE, null) && at(rules, [".assess-narrow"], "display", WIDE, "none"),
-  "above 760px the line is not there, and the list always is": ({ rules }) => at(rules, [".assess-fold"], "display", WIDE, "none")
+  "above 950px the line is not there, and the list always is": ({ rules }) => at(rules, [".assess-fold"], "display", WIDE, "none")
     && at(rules, [".assess-left"], "display", WIDE, "flex") && at(rules, LIST, "display", WIDE, "flex"),
-  "above 760px the sizes are what they were": ({ rules }) => Object.entries({
+  "above 950px the sizes are what they were": ({ rules }) => Object.entries({
     ".assess-body display": "flex", ".assess-body min-height": "520px", ".assess-left width": "230px", ".assess-left border-bottom": null, ".assess-pill padding": "8px 10px", ".assess-pill font-size": "12.5px",
     ".assess-pill min-height": null, ".assess-pill-name white-space": "nowrap", ".assess-right padding": "22px 26px", ".assess-banner padding": "12px 20px", ".assess-levels gap": "8px",
     ".assess-level-btn width": "40px", ".assess-level-btn height": "40px", ".assess-level-btn flex": null, ".assess-level-def padding": "14px 18px", ".assess-exempt-reason input": null,
@@ -101,7 +103,7 @@ console.log("--- each check, on a copy with that one thing broken ---");
 const swap = (key, a, b) => (f) => ({ ...f, [key]: f[key].replace(a, () => b) });
 const page = (a, b) => swap("page", a, b), css = (a, b) => swap("css", a, b);
 const more = (rule) => (f) => ({ ...f, css: f.css + "\n" + rule + "\n" });
-const phone = (rule) => more("@media (max-width: 760px) { " + rule + " }");
+const phone = (rule) => more("@media (max-width: 950px) { " + rule + " }");
 const BREAKS = [
   [0, "an arrow that goes round from the last to the first", (f) => ({ ...f, placeOf: (ids, id) => { const p = f.placeOf(ids, id); return { ...p, after: p.after || ids[0] }; } })],
   [0, "arrows that lead nowhere for an unknown dimension", (f) => ({ ...f, placeOf: (ids, id) => (ids.includes(id) ? f.placeOf(ids, id) : { at: 0, of: ids.length, before: null, after: null }) })],
@@ -114,6 +116,7 @@ const BREAKS = [
   [4, "a list that stays open over the question", page("    setListOpen(false);\n", "")],
   [4, "the keyboard's place lost when the list folds", page("line.focus({ preventScroll: true });", "")],
   [5, "no line on a phone", phone(".assess-fold { display: none; }")],
+  [5, "an iPad held upright left with the list beside the question", css("@media (max-width: 950px) {\n  .assess-wide", "@media (max-width: 760px) {\n  .assess-wide")],
   [5, "a list that is always open on a phone", phone(".assess-left { display: flex; }")],
   [5, "a list that never opens on a phone", css(".assess-left.is-open { display: flex; }", "")],
   [6, "the list beside the question on a phone", phone(".assess-body { display: flex; }")],

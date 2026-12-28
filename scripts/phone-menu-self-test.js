@@ -78,6 +78,8 @@ const CHECKS = {
   },
   "closing it never writes the address, where an assessment keeps its grades": ({ close }) => typeof close === "function" && !/history|location|hash|preventDefault/.test(close.toString()),
   "this test runs in every build": ({ pkg }) => pkg.includes("node scripts/phone-menu-self-test.js"),
+  "on a phone a page shorter than the screen starts right under the menu": ({ rules }) => [320, 375, 760].every((w) => value(rules, [".shell"], "grid-template-rows", w, true) === "auto 1fr")
+    && [761, 1280].every((w) => value(rules, [".shell"], "grid-template-rows", w, true) === null),
 };
 
 let closeMenu = null;
@@ -119,6 +121,8 @@ const BREAKS = [
   [12, "an error where there are no popovers", (f) => ({ ...f, close: (e) => { if (e.target.closest("a")) e.currentTarget.hidePopover(); } })],
   [13, "a close that writes the address", (f) => ({ ...f, close: (e) => { if (e.target.closest("a")) location.hash = ""; } })],
   [14, "a build that skips this test", swap("pkg", " && node scripts/phone-menu-self-test.js", "")],
+  [15, "a short page pushed down the screen", css(" grid-template-rows: auto 1fr;", "")],
+  [15, "that carried over to a computer", more(".shell { grid-template-rows: auto 1fr; }")],
 ];
 for (const [i, what, f] of BREAKS) {
   const broken = f(real);
