@@ -726,6 +726,41 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
 .assess-modal-title { font-size: 17px; font-weight: 600; margin-bottom: 16px; }
 .assess-modal-message { font-size: 14px; color: rgba(255,255,255,0.9); min-height: 20px; }
 
+/* OKF-TOGAF#307: on a phone, one question at a time. The list of dimensions folds into one line above the question,
+   with an arrow on each side; a tap on the line opens the list. The question, the grades and the two buttons at the
+   foot then have the screen's whole width. Above 760px none of this shows and the list is always there. */
+.assess-fold, .assess-narrow { display: none; }
+@media (max-width: 760px) {
+  .assess-wide { display: none; }
+  .assess-narrow { display: inline; }
+  .assess-banner { padding: 12px 14px; }
+  .assess-fold { display: flex; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .assess-fold button { min-height: 46px; border: 0; background: none; color: var(--ink); font-family: inherit; cursor: pointer; }
+  .assess-fold button:focus-visible { outline: 2px solid var(--orange); outline-offset: -3px; }
+  .assess-step { flex: 0 0 46px; padding: 0; font-size: 22px; line-height: 1; }
+  .assess-step[aria-disabled="true"] { opacity: 0.3; cursor: default; }
+  .assess-fold .assess-fold-line {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; text-align: left;
+    font-size: 14px; font-weight: 600; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+  .assess-fold-id { font: 700 12px var(--mono); color: var(--orange); }
+  .assess-fold-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assess-fold-place { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+  .assess-body { display: block; min-height: 0; }
+  .assess-left { display: none; width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .assess-left.is-open { display: flex; }
+  .assess-pill { min-height: 44px; padding: 10px; font-size: 14px; }
+  .assess-pill-name { white-space: normal; }
+  .assess-right { padding: 18px 14px; }
+  .assess-levels { gap: 6px; }
+  .assess-level-btn { flex: 1 1 0; min-width: 0; width: auto; height: 44px; padding: 0; }
+  .assess-level-def { padding: 14px; }
+  .assess-exempt-reason input { display: block; width: 100%; margin-top: 6px; padding: 10px; font-size: 16px; }
+  .assess-bottom { flex-wrap: wrap; gap: 10px; padding: 14px; }
+  .assess-progress { flex: 1 0 100%; }
+  .assess-bottom .assess-btn { flex: 1 1 auto; padding: 12px 10px; }
+}
+
 .readout-body { max-width: 68ch; }
 .readout-body h1 { font-family: var(--serif); font-size: 22px; margin: 16px 0 10px; }
 .readout-body h2 { font-family: var(--serif); font-size: 17px; margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }

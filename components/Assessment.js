@@ -21,6 +21,7 @@ const { parseMarks } = require("../lib/inline-marks");
 // OKF-TOGAF#206: the claim for a graded level B to E -- the model's verification line
 // for the step into it, word for word -- and the lead-in that introduces it.
 const { CLAIM_LEAD, claimFor, claimKey, claimShown } = require("../lib/claim-view");
+const { placeOf } = require("../lib/assessment-steps");
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -105,7 +106,30 @@ export default function Assessment({
   // answer, so it is not written to the address or the file.
   const [claimOpenFor, setClaimOpenFor] = useState(null);
 
+  // OKF-TOGAF#307: on a phone the list of dimensions folds into one line above the question, with an arrow on each
+  // side. Whether the list is open is a view of the page, so it is not in the address; a step is the same step a
+  // tap in the list makes. Above phone width the line is not shown and the list is always there.
+  const [listOpen, setListOpen] = useState(false);
+  const foldRef = useRef(null);
+  function chooseDim(id) {
+    setSelectedDim(id);
+    setListOpen(false);
+  }
+  function pickFromList(id) {
+    chooseDim(id);
+    if (!listOpen) return;
+    // The list folds away with the button that was pressed, so the line takes its place: in view, and holding the focus.
+    requestAnimationFrame(() => {
+      const line = foldRef.current;
+      if (!line || !line.offsetParent) return;
+      line.focus({ preventScroll: true });
+      if (line.getBoundingClientRect().top < 0) line.scrollIntoView({ block: "start" });
+    });
+  }
+
   const dim = dimensions.find((d) => d.id === selectedDim);
+  const place = placeOf(dimensions.map((d) => d.id), dim.id);
+  const nameOf = (id) => `${id}, ${dimensions.find((d) => d.id === id).name}`;
   // OKF-TOGAF#206: the graded level's claim, or null for A, Pre-AI, Exempt and no grade,
   // which get no toggle.
   const levelClaim = claimFor(dim, scores[dim.id]);
@@ -204,7 +228,8 @@ export default function Assessment({
 
       <div className="assess-tool">
         <div className="assess-banner">
-          <strong>How to use:</strong> select any dimension on the left. Evaluate your
+          <strong>How to use:</strong> select any dimension{" "}
+          <span className="assess-wide">on the left</span><span className="assess-narrow">from the list</span>. Evaluate your
           organization&rsquo;s maturity — for each level, everything in the definition must be
           true to merit that level. The Executive Readout unlocks once all {dimensions.length}{" "}
           dimensions are graded.
@@ -213,8 +238,21 @@ export default function Assessment({
           )}
         </div>
 
+        <div className="assess-fold" role="group" aria-label="Choose a dimension">
+          <button type="button" className="assess-step" onClick={() => place.before && chooseDim(place.before)}
+            aria-disabled={!place.before} aria-label={place.before ? `Back to ${nameOf(place.before)}` : "Back: this is the first"}>&lsaquo;</button>
+          <button type="button" className="assess-fold-line" ref={foldRef} onClick={() => setListOpen(!listOpen)}
+            aria-expanded={listOpen} aria-controls="assess-list">
+            <span className="assess-fold-id">{dim.id}</span>
+            <span className="assess-fold-name">{dim.name}</span>
+            <span className="assess-fold-place">{place.at} of {place.of} <span aria-hidden="true">{listOpen ? "\u25B4" : "\u25BE"}</span></span>
+          </button>
+          <button type="button" className="assess-step" onClick={() => place.after && chooseDim(place.after)}
+            aria-disabled={!place.after} aria-label={place.after ? `On to ${nameOf(place.after)}` : "On: this is the last"}>&rsaquo;</button>
+        </div>
+
         <div className="assess-body">
-          <div className="assess-left">
+          <div id="assess-list" className={`assess-left${listOpen ? " is-open" : ""}`}>
             {dimensions.map((d) => {
               const grade = isGraded(scores[d.id], exemptReasons[d.id]) ? scores[d.id] : null;
               const isSelected = selectedDim === d.id;
@@ -222,7 +260,7 @@ export default function Assessment({
                 <button
                   key={d.id}
                   className={`assess-pill${grade ? " is-graded" : ""}${isSelected ? " is-selected" : ""}`}
-                  onClick={() => setSelectedDim(d.id)}
+                  onClick={() => pickFromList(d.id)}
                 >
                   <span className="assess-pill-label">
                     <span className="assess-pill-id">{d.id}</span>
