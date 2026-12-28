@@ -57,7 +57,7 @@ export default function Scored({ readoutHtml }) {
                 <span key={w} className="scored-mark">{MARK_TEXT[w]}</span>
               ))}
               {d.proof && (
-                <a className="scored-proof" href={d.proof.href}>{d.proof.label}</a>
+                <a href={d.proof.href}>{d.proof.label}</a>
               )}
             </p>
           </li>
@@ -78,11 +78,10 @@ export default function Scored({ readoutHtml }) {
         .scored-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
         .scored-id { font-family: var(--mono); color: var(--ink-soft); min-width: 2.6em; }
         .scored-name { font-weight: 600; flex: 1 1 auto; }
-        .scored-grade { font-family: var(--mono); font-weight: 700; font-size: 18px; color: var(--blue); }
+        .scored-grade { font-family: var(--mono); font-weight: 700; font-size: 18px; color: var(--ink); }
         .scored-evidence { margin: 6px 0 6px 0; max-width: 70ch; }
         .scored-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0; font-size: 13px; }
         .scored-mark { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--ink-soft); }
-        .scored-proof { color: var(--blue); }
         .scored-readout { border-top: 1px solid var(--line); padding-top: 8px; }
       `}</style>
     </Layout>

@@ -73,7 +73,10 @@ body {
   font-family: var(--sans);
   line-height: 1.55;
 }
-a { color: var(--blue); }
+/* OKF-TOGAF#312: a link is the text colour with a gold underline, as the owner chose for the home page on 12/22/2026.
+   It was --blue, at 2.7 to 1 on --paper. scripts/link-colour-self-test.js holds each link's colour in every build. */
+a { color: var(--ink); text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--vp004-fill); }
 
 /* OKF-TOGAF#292: "Skip to content", above the page until the keyboard reaches it, then over the masthead. The
    main content takes the focus from it; that is a place to go on from and not a control, so it shows no ring. */
@@ -171,6 +174,7 @@ a { color: var(--blue); }
 .stage--wide { max-width: 1400px; padding-left: 24px; padding-right: 24px; }
 .crumb { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0 0 20px; }
 .crumb a { text-decoration: none; }
+.crumb a:hover, .crumb a:focus-visible { text-decoration: underline; }
 
 h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 38px); margin: 0 0 6px; }
 h2 { font-family: var(--serif); font-size: 22px; margin: 40px 0 14px; }
@@ -195,7 +199,7 @@ p { max-width: 66ch; }
   font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase;
   padding: 3px 8px; border-radius: 100px; white-space: nowrap; align-self: center;
 }
-.pill.live { background: var(--blue-soft); color: var(--blue); }
+.pill.live { background: var(--blue-soft); color: var(--ink); }
 .pill.coming { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
 
 .layer-note {
@@ -250,9 +254,9 @@ table.wmv thead th.level-th {
 /* Length, not hue. See BAR_WIDTHS in components/WholeModelView.js. */
 .level-head .bar { display: block; height: 2px; background: #44525d; margin-top: 10px; }
 table.wmv td.dim { font-weight: 600; background: var(--paper-raised); }
-table.wmv td.dim a { font-family: var(--mono); color: var(--blue); margin-right: 6px; text-decoration: none; }
+table.wmv td.dim a { font-family: var(--mono); margin-right: 6px; }
 /* The same id, in the branch that has no Deep-Dive page to link to. Mono and
-   spaced like the link; not blue, because it is not a link. Added 2026-09-12
+   spaced like the link; not underlined, because it is not a link. Added 2026-09-12
    with EA -- until then this branch rendered a bare <span> with neither, so
    the id ran into the title ("D1Architecture process"). PDLC and Prioritization
    both shipped that way before they gained Deep-Dive pages. */
@@ -469,7 +473,7 @@ table.wmv tbody tr.is-selected td.dim { background: var(--paper); }
   .wmv-line-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .wmv-line-place { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
   .wmv-list {
-    position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 60px); overflow-y: auto;
+    position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); overflow-y: auto;
     border-bottom: 1px solid var(--line); background: var(--paper-raised); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
   }
   .wmv-pick {
@@ -550,7 +554,7 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
   text-decoration: none; transition: border-color 0.15s ease;
 }
 .longview-sort a:hover, .longview-sort a:focus-visible { border-color: var(--orange); }
-.longview-sort .role { display: block; color: var(--orange); font-weight: 600; }
+.longview-sort .role { display: block; color: var(--ink); font-weight: 600; }
 .longview-sort .objective { display: block; color: var(--ink-soft); font-size: 14px; margin-top: 2px; }
 
 .longview-spine { max-width: 760px; padding: 30px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -565,14 +569,13 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
 .longview-entry .opening { color: var(--ink); font-size: 1.06rem; }
 .longview-entry p { color: var(--ink-soft); }
 .longview-entry .proof { list-style: none; margin: 14px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.longview-entry .proof a { color: var(--orange); text-underline-offset: 4px; }
 .longview-entry .understood { margin: 14px 0 0; padding-left: 14px; border-left: 2px solid var(--orange); color: var(--ink); }
 .longview-entry .understood span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 2px; }
 
 .longview-claims { max-width: 760px; margin-top: 46px; }
 .longview-claims ul { margin: 0; padding-left: 20px; }
 .longview-claims li { color: var(--ink-soft); margin-bottom: 10px; }
-.longview-claims a { color: var(--orange); white-space: nowrap; text-underline-offset: 4px; }
+.longview-claims a { white-space: nowrap; }
 
 @media (min-width: 640px) {
   .longview-sort ul { grid-template-columns: 1fr 1fr 1fr; }
@@ -836,11 +839,10 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
 .readout-version { font-style: italic; }
 .readout-actions { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .readout-rerun { font-size: 13.5px; color: var(--muted); text-decoration: none; }
-.readout-rerun:hover { color: var(--orange); }
+.readout-rerun:hover { color: var(--ink); }
 /* OKF-TOGAF#212: the ask at the end of every readout. */
 .readout-ask { margin-top: 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; }
 .readout-ask p { margin: 0; }
-.readout-ask a { color: var(--orange); }
 .readout-author { margin-top: 8px !important; font-size: 13.5px; color: var(--muted); }
 
 /* Issue #15, corrected same day: a fixed upper-right badge, not a rail
@@ -935,7 +937,7 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
    whole point is handing an AI assistant the literal source text. */
 .ai-digest-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 18px; }
 .ai-digest-raw-link { font-size: 13.5px; color: var(--muted); text-decoration: none; }
-.ai-digest-raw-link:hover { color: var(--orange); }
+.ai-digest-raw-link:hover { color: var(--ink); }
 .ai-digest-pre {
   max-height: 70vh; overflow: auto; padding: 18px 20px; margin: 0;
   border: 1px solid var(--line); border-radius: 8px; background: var(--paper-raised);
@@ -984,7 +986,7 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
 }
 .fn-function-label {
   font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--blue); margin: 0 0 4px;
+  color: var(--ink-soft); margin: 0 0 4px;
 }
 .fn-function-statement {
   background: var(--orange-soft); border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent);
@@ -1061,10 +1063,10 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
    alignment, and a close control that one didn't. */
 .fn-explainer-link {
   background: none; border: none; padding: 0; margin: -8px 0 26px;
-  font-size: 13.5px; color: var(--blue); text-decoration: underline;
+  font-size: 13.5px; color: var(--ink); text-decoration: underline var(--orange) 2px; text-underline-offset: 3px;
   cursor: pointer; font-family: inherit;
 }
-.fn-explainer-link:hover { color: var(--orange); }
+.fn-explainer-link:hover { text-decoration-color: var(--vp004-fill); }
 .fn-explainer-backdrop {
   position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000;
   display: flex; align-items: center; justify-content: center; padding: 24px;

@@ -413,7 +413,7 @@ export default function Taxonomy() {
           background: var(--paper); color: var(--ink); cursor: pointer; text-align: left;
         }
         .tx-btn { justify-self: start; }
-        .tx-link { font: inherit; font-size: 13px; background: none; border: none; color: var(--blue); cursor: pointer; padding: 0; }
+        .tx-link { font: inherit; font-size: 13px; background: none; border: none; color: var(--ink); cursor: pointer; padding: 0; text-decoration: underline var(--orange) 2px; text-underline-offset: 3px; }
         .tx-ask { font-family: var(--serif); font-size: 17px; color: var(--ink); font-weight: 400; margin-top: 6px; }
         .tx-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
         .tx-answers button[aria-pressed="true"], .tx-filter button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
