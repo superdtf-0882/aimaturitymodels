@@ -18,6 +18,8 @@ function Marks({ text }) {
 }
 
 const { matrix } = require("../lib/address-codecs");
+const { placeOf } = require("../lib/assessment-steps");
+const { keyStep, scrollBy } = require("../lib/level-stack");
 
 // Shared by all four models' Whole-Model Views (SDLC, PDLC,
 // Prioritization, EA) -- originally built for SDLC alone
@@ -219,6 +221,89 @@ function DimensionBand({ dim }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// ON A PHONE OR TABLET, 1024px wide and under (OKF-TOGAF#309, the owner's choice of 2026-12-27): one dimension at a
+// time, its five levels one under another, the open one with its detail beneath. Beside a 352px rail the matrix had
+// two pixels on a phone. The line above the levels stays at the top of the screen: an arrow on each side, and in the
+// middle the dimension in view, which opens the list. A new dimension opens at the level being read, so the arrows
+// compare one level across the model. Every model has it, whichever geometry its matrix has above that width. The
+// cell is the matrix's own, so the address, the Back button and a turned tablet all keep it.
+function LevelStack({ dimensions, dim, sel, select, levelNames, deepDiveBasePath, stackRef }) {
+  const [listOpen, setListOpen] = useState(false);
+  const lineRef = useRef(null);
+  const ids = dimensions.map((d) => d.id);
+  const place = placeOf(ids, dim.id);
+  const nameOf = (id) => `${id}, ${stripMarks(dimensions.find((d) => d.id === id).name)}`;
+  function choose(id) {
+    setListOpen(false);
+    select(id, sel.level);
+  }
+  // The list folds away with the button that was pressed, so the line takes the keyboard's place.
+  function pickFromList(id) {
+    choose(id);
+    lineRef.current?.focus({ preventScroll: true });
+  }
+  function onEscape(e) {
+    if (e.key !== "Escape" || !listOpen) return;
+    setListOpen(false);
+    lineRef.current?.focus({ preventScroll: true });
+  }
+  function onKeyDown(e) {
+    if (!e.target.closest(".wmv-level-btn")) return;
+    const next = keyStep(ids, sel, e.key);
+    if (!next) return;
+    e.preventDefault();
+    select(next.dimId, next.level, { focus: true });
+  }
+  return (
+    <div className="wmv-narrow" ref={stackRef}>
+      <div className="wmv-top" onKeyDown={onEscape}>
+        <div className="wmv-line" role="group" aria-label="Choose a dimension">
+          <button type="button" className="wmv-step" onClick={() => place.before && choose(place.before)}
+            aria-disabled={!place.before} aria-label={place.before ? `Back to ${nameOf(place.before)}` : "Back: this is the first"}>&lsaquo;</button>
+          <button type="button" className="wmv-line-name" ref={lineRef} onClick={() => setListOpen(!listOpen)}
+            aria-expanded={listOpen} aria-controls="wmv-list">
+            <span className="wmv-line-id">{dim.id}</span>
+            <span className="wmv-line-text"><Marks text={dim.name} /></span>
+            <span className="wmv-line-place">{place.at} of {place.of} <span aria-hidden="true">{listOpen ? "\u25B4" : "\u25BE"}</span></span>
+          </button>
+          <button type="button" className="wmv-step" onClick={() => place.after && choose(place.after)}
+            aria-disabled={!place.after} aria-label={place.after ? `On to ${nameOf(place.after)}` : "On: this is the last"}>&rsaquo;</button>
+        </div>
+        <div id="wmv-list" className="wmv-list" hidden={!listOpen}>
+          {dimensions.map((d) => (
+            <button type="button" key={d.id} className={`wmv-pick${d.id === dim.id ? " is-selected" : ""}`}
+              aria-current={d.id === dim.id || undefined} onClick={() => pickFromList(d.id)}>
+              <span className="wmv-line-id">{d.id}</span>
+              <span>
+                <Marks text={d.name} />
+                {d.flag && <span className="dim-flag" title="Open question — select this dimension to read it" aria-label="Open question">&#9873;</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="wmv-levels" onKeyDown={onKeyDown}>
+        {LEVELS.map((l) => {
+          const open = l === sel.level;
+          return (
+            <div key={l} className={`wmv-level${open ? " is-open" : ""}`}>
+              <button type="button" className="wmv-level-btn" tabIndex={open ? 0 : -1} aria-expanded={open} onClick={() => select(dim.id, l)}>
+                <span className="wmv-level-head">
+                  <span className="wmv-detail-level">{l}</span>
+                  <span className="wmv-detail-name">{levelNames[l]}</span>
+                </span>
+                <span className="wmv-level-text"><Marks text={dim.digest[l]} /></span>
+              </button>
+              {open && <CellDetail dim={dim} level={l} levelNames={levelNames} deepDiveBasePath={deepDiveBasePath} geometry="stack" />}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function WholeModelView({
   levelNames, // the five names, from family_maturity_levels.md at SDLC's pin (OKF-TOGAF#204)
   dimensions,
@@ -250,6 +335,8 @@ export default function WholeModelView({
   const railRef = useRef(null);
   const tbodyRef = useRef(null);
   const shouldFocusRef = useRef(false);
+  const stackRef = useRef(null);
+  const movedRef = useRef(null);
 
   const activeDim = dimensions.find((d) => d.id === sel.dimId) || dimensions[0];
 
@@ -258,6 +345,7 @@ export default function WholeModelView({
   // reload, a return -- are read by useAddressState on arrival.
   const select = useCallback((dimId, level, opts = {}) => {
     if (opts.focus) shouldFocusRef.current = true;
+    movedRef.current = opts.focus ? "key" : "tap";
     commit({ dimId, level }, { step: !opts.focus });
   }, [commit]);
 
@@ -275,6 +363,27 @@ export default function WholeModelView({
     const el = tbodyRef.current?.querySelector(`[data-cell-id="${sel.dimId}-${sel.level}"]`);
     if (el) el.focus({ preventScroll: false });
   }, [sel]);
+
+  // On a phone or tablet the level that closes may stand above the one that was picked, so the page can move under
+  // the reader's thumb. Whatever was picked is brought back into view, with the keyboard on it. On arrival, and on
+  // Back, nothing was picked and the browser keeps the place.
+  useLayoutEffect(() => {
+    const moved = movedRef.current;
+    movedRef.current = null;
+    const open = stackRef.current?.querySelector(".wmv-level.is-open");
+    if (!moved || !open || !open.offsetParent) return;
+    if (moved === "key") open.querySelector(".wmv-level-btn").focus({ preventScroll: true });
+    const box = open.getBoundingClientRect(), line = stackRef.current.querySelector(".wmv-line");
+    window.scrollBy({ top: scrollBy({ top: box.top, bottom: box.bottom, lineHeight: line.offsetHeight, screen: window.innerHeight }), behavior: "instant" });
+  }, [sel]);
+
+  // A window made wider brings the matrix back, and the rail is placed again then (OKF-TOGAF#309).
+  const [wideAgain, setWideAgain] = useState(0);
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1025px)"), onChange = () => setWideAgain((n) => n + 1);
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, []);
 
   // ---------------------------------------------------------------------
   // Rule 4: the rail ARRIVES LEVEL WITH THE ROW IT SERVES, clamped so its
@@ -298,7 +407,7 @@ export default function WholeModelView({
     const raw = row.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
     const maxOffset = Math.max(0, wrap.offsetHeight - rail.offsetHeight);
     setRailOffset(Math.max(0, Math.min(raw, maxOffset)));
-  }, [sel, geometry, dimensions]);
+  }, [sel, geometry, dimensions, wideAgain]);
 
   function onGridKeyDown(e) {
     const di = dimensions.findIndex((d) => d.id === sel.dimId);
@@ -333,8 +442,11 @@ export default function WholeModelView({
     >
       <h1>{modelLabel} &mdash; Whole-Model View</h1>
       <p className="dek">
-        {dimensionCountLabel}, five maturity levels each. Select a cell to read
-        it &mdash; click, or use the arrow keys. The detail is always open.
+        {dimensionCountLabel}, five maturity levels each.{" "}
+        <span className="wmv-say-wide">Select a cell to read
+        it &mdash; click, or use the arrow keys. The detail is always open.</span>
+        <span className="wmv-say-narrow">Choose a dimension, then a level
+        to read it. One level is always open.</span>
       </p>
       {note && <p className="wmv-note">{note}</p>}
 
@@ -434,6 +546,16 @@ export default function WholeModelView({
           />
         </aside>
       </div>
+
+      <LevelStack
+        dimensions={dimensions}
+        dim={activeDim}
+        sel={sel}
+        select={select}
+        levelNames={levelNames}
+        deepDiveBasePath={deepDiveBasePath}
+        stackRef={stackRef}
+      />
 
       <DimensionBand dim={activeDim} />
 

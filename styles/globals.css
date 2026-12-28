@@ -347,7 +347,9 @@ table.wmv td.dim { white-space: normal; max-width: 190px; }
    measured in 07-CC: the rail leaves the matrix 888px at the floor, against
    SDLC's 760px and PDLC's real 802px content floor, so nothing scrolls AT the
    floor. No responsive breakpoint and no .stage cap change were authorised.
-   ========================================================================== */
+   ==========================================================================
+   [2026-12-28, OKF-TOGAF#309: the owner has since allowed a separate layout at
+   1024px and under, further down in this file. Above that this stands.] */
 .wmv-layout { display: grid; align-items: start; }
 .wmv-layout--below { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 
@@ -443,6 +445,53 @@ table.wmv thead th.level-th.is-selected .nm { color: var(--ink); }
 table.wmv thead th.level-th.is-selected .ltr { color: var(--orange); }
 table.wmv thead th.level-th.is-selected .bar { background: var(--orange); height: 3px; }
 table.wmv tbody tr.is-selected td.dim { background: var(--paper); }
+
+/* OKF-TOGAF#309: on a phone or tablet, one dimension at a time (the owner's choice, 2026-12-27). At 1024px and under
+   the matrix and its detail give way to the dimension's five levels, one under another, the open one with its detail
+   beneath. The line above them stays at the top of the screen; the list it opens lies over the page and scrolls by
+   itself. .wmv-narrow must never clip its overflow, or the line stops staying. Above 1024px nothing here shows. */
+.wmv-narrow, .wmv-say-narrow { display: none; }
+@media (max-width: 1024px) {
+  .wmv-layout, .wmv-layout--below, .wmv-say-wide { display: none; }
+  .wmv-narrow { display: block; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-raised); }
+  .wmv-say-narrow { display: inline; }
+  .wmv-top { position: sticky; top: 0; z-index: 5; }
+  .wmv-line { display: flex; border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; background: var(--paper); }
+  .wmv-line button { min-height: 46px; border: 0; background: none; color: var(--ink); font-family: inherit; cursor: pointer; }
+  .wmv-line button:focus-visible, .wmv-pick:focus-visible, .wmv-level-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: -3px; }
+  .wmv-step { flex: 0 0 46px; padding: 0; font-size: 22px; line-height: 1; }
+  .wmv-step[aria-disabled="true"] { opacity: 0.3; cursor: default; }
+  .wmv-line .wmv-line-name {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; text-align: left;
+    font-size: 14px; font-weight: 600; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+  .wmv-line-id { font: 700 12px var(--mono); color: var(--orange); }
+  .wmv-line-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wmv-line-place { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+  .wmv-list {
+    position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 60px); overflow-y: auto;
+    border-bottom: 1px solid var(--line); background: var(--paper-raised); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  .wmv-pick {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 10px 14px; text-align: left;
+    border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: 14px/1.35 var(--sans); cursor: pointer;
+  }
+  .wmv-pick.is-selected { background: var(--paper); font-weight: 600; }
+  .wmv-level + .wmv-level { border-top: 1px solid var(--line); }
+  .wmv-level.is-open { background: var(--paper); box-shadow: inset 3px 0 0 var(--orange); }
+  .wmv-level-btn {
+    display: block; width: 100%; min-height: 60px; padding: 12px 14px; text-align: left;
+    border: 0; background: none; color: var(--ink); font-family: inherit; cursor: pointer;
+  }
+  .wmv-level-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .wmv-level.is-open .wmv-detail-level { border-color: var(--orange); }
+  .wmv-level-text { display: block; font-size: 15px; line-height: 1.45; }
+  .wmv-detail--stack { margin: 0 14px; padding: 0; border: 0; border-radius: 0; background: none; }
+  .wmv-detail--stack .wmv-detail-head { display: none; }
+  .wmv-detail--stack > :nth-child(2) { padding-top: 12px; border-top: 1px solid var(--line); }
+  .wmv-detail--stack .wmv-detail-section p { font-size: 15px; }
+  .wmv-detail--stack .wmv-detail-link a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+}
 
 .legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0 0; font-size: 12px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
