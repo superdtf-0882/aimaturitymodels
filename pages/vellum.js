@@ -9,7 +9,7 @@ export default function Vellum() {
     >
       <h1>Vellum &amp; Seminum</h1>
       <p className="dek">
-        Two tools built on top of <Link href="/eaokf">EA OKF</Link>, for two
+        Two tools built on top of <Link href="/eaokf/#the-record-format">EA OKF</Link>, for two
         different problems: seeing a corpus, and seeding one. They began as a
         matched pair of internal tools and have since diverged &mdash; Vellum
         stays closed working tooling, Seminum is on its way to being a product.

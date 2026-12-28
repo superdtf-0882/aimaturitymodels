@@ -83,14 +83,14 @@ export default function Layout({ title, seoVars, crumb, wide, bands, children })
                 own principle, applied consistently: "the content can
                 state itself." Strata promoted to the same major tier as
                 Models/Assessments/Function Models (no nav-secondary
-                class); EA OKF and Vellum & Seminum now sit as minor
+                class); the architecture page (/eaokf) and Vellum & Seminum now sit as minor
                 items directly beneath Strata specifically, not under a
                 separate abstract "Foundation" heading. */}
             <Link href="/models">AI-Native Maturity Models</Link>
             <Link href="/assessments">Maturity Model Assessments</Link>
             <Link href="/functionmodels">Function Models</Link>
             <Link href="/strata">Strata</Link>
-            <Link href="/eaokf" className="nav-secondary">Enterprise Architecture OKF</Link>
+            <Link href="/eaokf" className="nav-secondary">AI-Native Enterprise Operating Architecture</Link>
             <Link href="/vellum" className="nav-secondary">Vellum &amp; Seminum</Link>
             {/* OKF-TOGAF#189: the taxonomy sits last, as a minor item beneath
                 Vellum & Seminum, on the owner's word of 2026-11-13. */}

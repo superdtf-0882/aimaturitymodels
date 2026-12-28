@@ -35,8 +35,8 @@ export default function Ai({ digest }) {
       <h1>Feed This to Your AI</h1>
       <p className="dek">
         One markdown file: the AI-Native Maturity Model family, Strata
-        (the architectural governance plane), the Enterprise Architecture OKF
-        explainer, and the site's Function Models. Copy it into your own AI
+        (the architectural governance plane), the page that explains the whole
+        AI-Native Enterprise Operating Architecture, and the site's Function Models. Copy it into your own AI
         assistant, or point it at <a href="/ai/full-context.md">/ai/full-context.md</a> directly.
         An AI agent can also start at the site's map, <a href="/llms.txt">/llms.txt</a>.
       </p>

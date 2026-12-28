@@ -1,18 +1,20 @@
 import { marked } from "marked";
 import Layout from "../components/Layout";
-import { EAOKF_INTRO, EAOKF_BODY_MARKDOWN } from "../lib/eaokfContent";
+import { HOME_DEFINITION } from "../lib/seo";
+import { PAGE_NAME, bodyHtml } from "../lib/eaokfContent";
 
-// Content moved to lib/eaokfContent.js (issue #15) so the AI-readable
-// digest can consume the same source instead of a hand-kept-in-sync copy.
-export default function EaOkf() {
+// The page that explains the whole architecture (OKF-TOGAF#313). Its words live in
+// lib/eaokfContent.js, so the AI-readable digest and the Markdown copy read the same
+// source (issue #15); the opening is the home page's definition.
+export default function Architecture() {
   return (
     <Layout
-      title="Enterprise Architecture OKF"
-      crumb={<><a href="https://davidfacer.com">davidfacer.com</a> / aimaturitymodels.com / Enterprise Architecture OKF</>}
+      title={PAGE_NAME}
+      crumb={<><a href="https://davidfacer.com">davidfacer.com</a> / aimaturitymodels.com / {PAGE_NAME}</>}
     >
-      <h1>Enterprise Architecture OKF</h1>
-      <p className="dek">{EAOKF_INTRO}</p>
-      <div className="dd-body" dangerouslySetInnerHTML={{ __html: marked.parse(EAOKF_BODY_MARKDOWN) }} />
+      <h1>{PAGE_NAME}</h1>
+      <p className="dek">{HOME_DEFINITION}</p>
+      <div className="dd-body architecture-body" dangerouslySetInnerHTML={{ __html: bodyHtml((md) => marked.parse(md)) }} />
     </Layout>
   );
 }

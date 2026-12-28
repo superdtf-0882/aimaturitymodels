@@ -40,7 +40,7 @@ const model = (rel, name) => (root) => JSON.stringify(require(path.join(root, re
 const SOURCES = {
   "/strata/": ["pages/strata.js", "lib/strataData.js"],
   "/why-this-approach/": ["pages/why-this-approach.js", "lib/longview.js"],
-  "/eaokf/": ["pages/eaokf.js", "lib/eaokfContent.js"],
+  "/eaokf/": ["pages/eaokf.js", "lib/eaokfContent.js", model("lib/seo.js", "HOME_DEFINITION")],
   "/taxonomy/": ["pages/taxonomy.js", "lib/taxonomy.js", "lib/taxonomy-examples.json"],
   "/scored/": ["pages/scored.js", "lib/scored.js"],
   "/functionmodels/pm/": ["pages/functionmodels/pm.js", model("lib/functionModels/pm.js", "pmFunctionModel")],

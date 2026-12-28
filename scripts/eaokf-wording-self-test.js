@@ -64,7 +64,7 @@ say(PAGES["/eaokf/"].title === NAME + ", Explained", "the search title", PAGES["
 say(PAGES["/eaokf/"].description === "What an AI-native enterprise operating architecture is made of, and how it works: the governed record, Strata, the models and the Strategic Value Matrix.", "the search description");
 const map = read("lib/aiMap.js");
 const digest = read("lib/aiDigestCore.js");
-say(!/OKF explainer|\[EA OKF map\]|# EA OKF — map/.test(map + digest), "no AI-reader file calls the page by its old name");
+say(!/OKF\s+explainer|\[EA OKF map\]|# EA OKF — map/.test(map + digest + read("pages/ai.js")), "no AI-reader file or page calls the page by its old name");
 
 console.log("--- the links ---");
 const FORMAT_LINKS = { "lib/home.js": 2, "lib/longview.js": 2, "pages/vellum.js": 1 };
@@ -76,12 +76,17 @@ const { HOME_ANSWERS } = require("../lib/home");
 const def = HOME_ANSWERS.find((a) => a.a === HOME_DEFINITION);
 say(def && def.cta === "See how the parts fit" && def.href === "/eaokf/", "\"See how the parts fit\" opens this page", def && def.href);
 
+console.log("--- the layout ---");
+const css = read("styles/globals.css");
+say(/@media \(min-width: 761px\) and \(max-width: 1100px\) \{ \.crumb \{ padding-right: 1[5-9]\dpx; \} \}/.test(css), "on a tablet the path at the top keeps clear of the button beside it");
+say(/\.architecture-body > ul, \.architecture-body > ol \{ max-width: 66ch;/.test(css) && /className="dd-body architecture-body"/.test(page), "the lists keep to the width of the paragraphs");
+
 if (process.argv.includes("--built")) {
   console.log("--- as built ---");
   const html = [".next/server/pages/eaokf.html", "out/eaokf/index.html"].map((p) => path.join(ROOT, p)).filter((p) => fs.existsSync(p))[0];
   const t = html ? fs.readFileSync(html, "utf8") : "";
   const plain = (s) => s.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
-  say(t.includes("<title>" + NAME + ", Explained</title>"), "the built page's title");
+  say(new RegExp("<title[^>]*>" + NAME + ", Explained</title>").test(t), "the built page's title");
   say((t.match(/<h1[ >]/g) || []).length === 1 && plain(t).includes(NAME + HOME_DEFINITION), "one main heading, with the definition under it");
   say((t.match(new RegExp('id="' + SECTION + '"', "g")) || []).length === 1, "the format's section can be linked to, once");
   say(plain(t).includes(para), "the owner's paragraph is on the built page");

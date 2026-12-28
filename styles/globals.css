@@ -173,6 +173,10 @@ a:hover { text-decoration-color: var(--vp004-fill); }
    briefs/2026-09-11-level-header/, not changed here. */
 .stage--wide { max-width: 1400px; padding-left: 24px; padding-right: 24px; }
 .crumb { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0 0 20px; }
+/* On a tablet the button at the top right ("Feed This to Your AI") sat over the end of the
+   path on every page. The path keeps clear of it there; above this it has room of its
+   own, and at 760px and below the button is in the header bar (OKF-TOGAF#313). */
+@media (min-width: 761px) and (max-width: 1100px) { .crumb { padding-right: 170px; } }
 .crumb a { text-decoration: none; }
 .crumb a:hover, .crumb a:focus-visible { text-decoration: underline; }
 
@@ -517,6 +521,9 @@ table.wmv tbody tr.is-selected td.dim { background: var(--paper); }
 }
 .dd-nav a.current { background: var(--blue); color: #fff; border-color: var(--blue); }
 .dd-body h2 { font-size: 19px; }
+/* The architecture page's lists keep to the width of its paragraphs (OKF-TOGAF#313). */
+.architecture-body > ul, .architecture-body > ol { max-width: 66ch; box-sizing: border-box; }
+.architecture-body li { margin-bottom: 6px; }
 /* OKF-TOGAF#308: one main heading on every page. A deep-dive title is now that heading, and the readout's title on
    /scored/ no longer is (lib/headings.js); each looks as it did. */
 .dd-body h1 { font-size: 19px; margin: 40px 0 14px; }

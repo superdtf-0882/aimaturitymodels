@@ -72,7 +72,10 @@ say(clevel.proof.some((p) => p.href === "/scored"), "the C-level entry points at
 const files = new Set(["/llms.txt", "/llms-full.txt"]);
 const hrefs = [...entries.flatMap((e) => e.proof.map((p) => p.href)), ...claims.map((c) => c.href)];
 const pageFile = (h) => fs.existsSync(path.join(root, "pages", h === "/" ? "index.js" : h + ".js")) || fs.existsSync(path.join(root, "pages", h, "index.js"));
-const missing = hrefs.filter((h) => !(routes.has(h) && pageFile(h)) && !files.has(h));
+// A link to a section names its page and an address the page gives that section (OKF-TOGAF#313).
+const FORMAT = require("../lib/eaokfContent").FORMAT_SECTION.id;
+const sections = new Set(["/eaokf/#" + FORMAT]);
+const missing = hrefs.filter((h) => !(routes.has(h) && pageFile(h)) && !files.has(h) && !sections.has(h));
 say(hrefs.length > 0 && missing.length === 0, "every link is a page or map file the site serves", hrefs.length + " link(s)" + (missing.length ? "; not found: " + missing.join(", ") : ""));
 
 console.log("--- the page ---");

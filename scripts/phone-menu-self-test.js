@@ -29,7 +29,7 @@ const root = path.join(__dirname, "..");
 const read = (p) => { try { return fs.readFileSync(path.join(root, p), "utf8").replace(/\r\n/g, "\n"); } catch { return ""; } };
 
 const LINKS = ["/models AI-Native Maturity Models", "/assessments Maturity Model Assessments", "/functionmodels Function Models", "/strata Strata",
-  "/eaokf Enterprise Architecture OKF", "/vellum Vellum &amp; Seminum", "/taxonomy AI Architecture Taxonomy"];
+  "/eaokf AI-Native Enterprise Operating Architecture", "/vellum Vellum &amp; Seminum", "/taxonomy AI Architecture Taxonomy"];
 const TAPS = "body:has(.rail nav:popover-open) :is(main, .rail-title, .ai-feed-badge) { pointer-events: none; }";
 
 const CHECKS = {
