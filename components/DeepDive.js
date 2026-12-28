@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Layout from "./Layout";
+import { titleAsMain } from "../lib/headings";
 
 // Shared by the Deep-Dive pages of the three models that have them --
 // SDLC, PDLC and Prioritization. The family is four models as of 2026-09-12;
@@ -45,7 +46,7 @@ export default function DeepDive({
           <strong>Under review.</strong> {flag}
         </div>
       )}
-      <div className="dd-body" dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="dd-body" dangerouslySetInnerHTML={{ __html: titleAsMain(html) }} />
       <p className="provenance">
         {flag
           ? `Drafted from the ${modelLabel} model’s real locked content, per Option A (ship now, label the gap above).`

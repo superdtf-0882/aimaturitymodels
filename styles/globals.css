@@ -89,7 +89,9 @@ a { color: var(--blue); }
 
 .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
 @media (max-width: 760px) {
-  .shell { grid-template-columns: 1fr; }
+  /* The rows as tall as they need to be: a page shorter than the screen otherwise shares the rest of it between
+     the masthead and the page, and the page starts a third of the way down (OKF-TOGAF#308). */
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .rail { position: static !important; height: auto !important; }
 }
 
@@ -462,6 +464,10 @@ table.wmv tbody tr.is-selected td.dim { background: var(--paper); }
 }
 .dd-nav a.current { background: var(--blue); color: #fff; border-color: var(--blue); }
 .dd-body h2 { font-size: 19px; }
+/* OKF-TOGAF#308: one main heading on every page. A deep-dive title is now that heading, and the readout's title on
+   /scored/ no longer is (lib/headings.js); each looks as it did. */
+.dd-body h1 { font-size: 19px; margin: 40px 0 14px; }
+.dd-body h2.readout-title { font-size: clamp(28px, 4vw, 38px); margin: 0 0 6px; }
 .provenance { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); font-style: italic; }
 
 /* THE LONG VIEW (2026-10-10, OKF-TOGAF#173, WP-LONGVIEW-01) -- what stands
@@ -728,9 +734,10 @@ html:has(.longview-sort), html:has(.home) { scroll-behavior: smooth; }
 
 /* OKF-TOGAF#307: on a phone, one question at a time. The list of dimensions folds into one line above the question,
    with an arrow on each side; a tap on the line opens the list. The question, the grades and the two buttons at the
-   foot then have the screen's whole width. Above 760px none of this shows and the list is always there. */
+   foot then have the screen's whole width. OKF-TOGAF#308: up to 950px, so an iPad held upright has it too; beside the
+   list, seven grades have room at their full size only above that. There none of this shows and the list is always there. */
 .assess-fold, .assess-narrow { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 950px) {
   .assess-wide { display: none; }
   .assess-narrow { display: inline; }
   .assess-banner { padding: 12px 14px; }

@@ -123,7 +123,7 @@ export default function ExecutiveReadout({
         <p className="readout-version">{versionLine(modelTitle, version)}</p>
       </div>
       <div className="readout-body">
-        <ReactMarkdown>{readoutBody(readout)}</ReactMarkdown>
+        <ReactMarkdown components={{ h1: "h2" }}>{readoutBody(readout)}</ReactMarkdown>
       </div>
       <div className="readout-actions">
         <button type="button" className="assess-btn assess-btn-blue" onClick={handleDownload}>

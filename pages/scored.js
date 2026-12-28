@@ -1,6 +1,7 @@
 import { marked } from "marked";
 import Layout from "../components/Layout";
 const { EA } = require("../lib/scored");
+const { titleUnder } = require("../lib/headings");
 
 // The practice, scored -- OKF-TOGAF#124. The content lives in lib/scored.js;
 // this page only lays it out. Stored text becomes HTML with marked, as the
@@ -13,7 +14,7 @@ const MARK_TEXT = {
 };
 
 export async function getStaticProps() {
-  return { props: { readoutHtml: marked.parse(EA.readout) } };
+  return { props: { readoutHtml: titleUnder(marked.parse(EA.readout)) } };
 }
 
 export default function Scored({ readoutHtml }) {
