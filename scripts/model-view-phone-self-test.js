@@ -2,10 +2,10 @@
 // Self-test for the whole-model pages on a phone or tablet (OKF-TOGAF#309): every level of every dimension can be
 // reached and read, on all five models. Before it, four of the five tables had two pixels' width on a phone.
 //
-// HOW IT IS BUILT, since the checks below follow from it: at 1024px and under, the table gives way to one dimension at
+// HOW IT IS BUILT, since the checks below follow from it: at 1119px and under (1024 until OKF-TOGAF#317), the table gives way to one dimension at
 // a time, its five levels one under another, the open one with its detail beneath (the owner's choice, 2026-12-27).
 // The line above them, with an arrow on each side, stays at the top of the screen and opens the list of dimensions.
-// Above 1024px the page is as it was. Both read and write the same cell in the address (OKF-TOGAF#130).
+// Above that is scripts/model-view-laptop-self-test.js's. Both read and write the same cell in the address (OKF-TOGAF#130).
 //
 // Each check is also run on a copy with that one thing broken, and must catch it there. A break that changes
 // nothing, or that the real files already have, is a failure too. Offline; with --built, the five built pages as
@@ -29,7 +29,7 @@ const root = path.join(__dirname, "..");
 const read = (p) => { try { return fs.readFileSync(path.join(root, p), "utf8").replace(/\r\n/g, "\n"); } catch { return ""; } };
 const MODELS = ["ea", "sdlc", "pdlc", "prioritization", "productmarketing"];
 
-const NARROW = [320, 375, 430, 760, 768, 950, 1024], WIDE = [1025, 1280, 1920];
+const NARROW = [320, 375, 430, 760, 768, 950, 1024, 1119], WIDE = [1120, 1280, 1500, 1920];
 const part = (page, from, to) => { const a = page.indexOf(from), z = page.indexOf(to, a); return a < 0 || z < 0 ? "" : page.slice(a, z); };
 const stack = (page) => part(page, "function LevelStack(", "\n}\n");
 const line = (page) => part(stack(page), '<div className="wmv-line"', "</div>");
@@ -76,9 +76,9 @@ const CHECKS = {
   "every model has it, whichever place its detail has on a computer": ({ page, pages }) =>
     /\n      <LevelStack\n/.test(page) && !/geometry[^\n]*&&[^\n]*LevelStack|LevelStack[^>]*geometry=/.test(page) && (page.match(/<LevelStack/g) || []).length === 1
       && MODELS.every((m) => pages[m].includes("<WholeModelView")),
-  "at 1024px and under the levels show and the table does not": ({ rules }) => at(rules, ".wmv-narrow", "display", NARROW, "block") && [[".wmv-layout"], [".wmv-layout", ".wmv-layout--below"]].every((s) => at(rules, s, "display", NARROW, "none")),
-  "above 1024px the table shows and the levels do not": ({ rules }) => at(rules, ".wmv-narrow", "display", WIDE, "none") && [[".wmv-layout"], [".wmv-layout", ".wmv-layout--below"]].every((s) => at(rules, s, "display", WIDE, "grid")),
-  "above 1024px the sizes are what they were": ({ rules, page }) => Object.entries({
+  "at 1119px and under the levels show and the table does not": ({ rules }) => at(rules, ".wmv-narrow", "display", NARROW, "block") && [[".wmv-layout"], [".wmv-layout", ".wmv-layout--below"]].every((s) => at(rules, s, "display", NARROW, "none")),
+  "above 1119px the table shows and the levels do not": ({ rules }) => at(rules, ".wmv-narrow", "display", WIDE, "none") && [[".wmv-layout"], [".wmv-layout", ".wmv-layout--below"]].every((s) => at(rules, s, "display", WIDE, "grid")),
+  "above 1119px the sizes are what they were": ({ rules, page }) => Object.entries({
     "table.wmv min-width": "760px", "table.wmv width": "100%", ".grid-wrap overflow-x": "auto", ".wmv-rail min-width": "0", ".wmv-detail padding": "14px 14px 16px", ".wmv-detail--below padding": "16px 20px 18px",
     ".wmv-detail-head display": "flex", ".wmv-detail-section p font-size": "13.5px", ".wmv-detail-link font-size": "13px", ".cell-hit font-size": "12px", ".cell-hit min-height": "60px",
   }).every(([k, v]) => { const i = k.lastIndexOf(" "); return at(rules, k.slice(0, i), k.slice(i + 1), WIDE, v); })
@@ -109,7 +109,7 @@ console.log("--- each check, on a copy with that one thing broken ---");
 const page = (a, b) => (f) => ({ ...f, page: f.page.replace(a, () => b) });
 const css = (a, b) => (f) => ({ ...f, css: f.css.replace(a, () => b) });
 const more = (rule) => (f) => ({ ...f, css: f.css + "\n" + rule + "\n" });
-const narrow = (rule) => more("@media (max-width: 1024px) { " + rule + " }");
+const narrow = (rule) => more("@media (max-width: 1119px) { " + rule + " }");
 const other = (over) => (f) => ({ ...f, lib: { ...f.lib, ...over(f.lib) } });
 const BREAKS = [
   [0, "keys that go sideways through the levels", other((l) => ({ keyStep: (i, s, k) => l.keyStep(i, s, { ArrowRight: "ArrowDown", ArrowLeft: "ArrowUp", ArrowDown: "ArrowRight", ArrowUp: "ArrowLeft" }[k] || k) }))],
@@ -134,7 +134,7 @@ const BREAKS = [
   [9, "a model's page with a table of its own", (f) => ({ ...f, pages: { ...f.pages, ea: f.pages.ea.replace("<WholeModelView", "<Other") } })],
   [10, "no levels on a phone", narrow(".wmv-narrow { display: none; }")],
   [10, "the table beside the levels", narrow(".wmv-layout { display: grid; }")],
-  [10, "a tablet on its side left with the old table", css("@media (max-width: 1024px) {\n  .wmv-layout", "@media (max-width: 950px) {\n  .wmv-layout")],
+  [10, "a tablet on its side left with the old table", css("@media (max-width: 1119px) {\n  .wmv-layout", "@media (max-width: 950px) {\n  .wmv-layout")],
   [11, "the levels showing on a computer", more(".wmv-narrow { display: block; }")],
   [11, "no table on a computer", more(".wmv-layout { display: none; }")],
   [12, "the phone's type carried over to a computer", more(".wmv-detail-section p { font-size: 15px; }")],
