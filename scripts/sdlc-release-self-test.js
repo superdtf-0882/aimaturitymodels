@@ -30,13 +30,17 @@
 // transition-states file retired, and PDLC's D1-D3 on their own pin at v1.4.0, the tag PDLC
 // cites (lib/pins.js). The cases below read the model as the pages now do.
 //
+// v1.6.1, OKF-TOGAF#305 and OKF-TOGAF#306: SDLC v1.6.1, PDLC v1.5.1 and Product Marketing v1.2.0 move together.
+// PDLC's and Product Marketing's D1-D3 are compared with the layer at the SDLC tag that model's own basis line
+// names, and no longer with the SDLC pin (993-DT2 section 5), so the SDLC pin can move before theirs do.
+//
 // Usage: node scripts/sdlc-release-self-test.js   (network; exit 1 on a failing case)
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
-const { SDLC_PINNED_COMMIT, SDLC_SHORT_FORM_PINNED_COMMIT, PDLC_D1_D3_SOURCE_COMMIT, PRODUCT_MARKETING_PINNED_COMMIT, PRODUCT_MARKETING_D1_D3_SOURCE_COMMIT } = require("../lib/pins");
+const { SDLC_PINNED_COMMIT, SDLC_SHORT_FORM_PINNED_COMMIT, PDLC_PINNED_COMMIT, PDLC_D1_D3_SOURCE_COMMIT, PRODUCT_MARKETING_PINNED_COMMIT, PRODUCT_MARKETING_D1_D3_SOURCE_COMMIT } = require("../lib/pins");
 const { readSdlcDimensions } = require("../lib/model-reader");
 const { parseFamilyLevels } = require("../lib/familyLevels");
 
@@ -61,8 +65,8 @@ async function get(commit, file) {
   for (const d of dims) for (const t of Object.values(d.transitions || {})) if (t.verification) v++;
   say(dims.length === 3 && v === 12, "#143: all twelve D1-D3 transitions carry a verification", v + " of 12");
 
-  // #213 (598-DT2): STD-SHARED-INTELLIGENCE v1.3 at the pin, SDLC v1.5.0.
-  say(/STD-SHARED-INTELLIGENCE · v1\.3 ·/.test(shared.text) && shared.text.includes("**Reading from a chair.**"), "#213: the layer is v1.3, with its reading-from-a-chair paragraph");
+  // OKF-TOGAF#305: STD-SHARED-INTELLIGENCE v1.5 at the pin, SDLC v1.6.1.
+  say(/STD-SHARED-INTELLIGENCE · v1\.5 ·/.test(shared.text) && shared.text.includes("**Reading from a chair.**"), "#305: the layer is v1.5, with its reading-from-a-chair paragraph");
   say(shared.text.includes("rather than commissioning separate research or maintaining a version of their own")
     && shared.text.includes("rather than commissioning separate research or maintaining a record of their own"),
     "#200: D1 and D3 at D require that no function keeps its own version");
@@ -71,9 +75,13 @@ async function get(commit, file) {
   say(!!d11 && /attributable/.test(d11.desc) && !/Deferred/i.test(d11.desc) && !d11.desc.includes("*"),
     "#156: D11's definition is the rewrite, plain text, not deferred");
   say(/Version 1\.3\.0/.test(matrix.text), "#156: the matrix declares v1.3.0");
-  say(/^\*\*Version 1\.5\.0/m.test(matrix.text) && matrix.text.includes("(`STD-SHARED-INTELLIGENCE` v1.3)"), "#213: the matrix leads with v1.5.0 and cites the layer at v1.3");
-  say(!/STD-SHARED-INTELLIGENCE v1\.1 as of/.test(matrix.text) && matrix.text.includes("(STD-SHARED-INTELLIGENCE v1.3 as of 2026-10-18)"),
-    "#213 (v1.5.0): the closing status line cites the layer at v1.3, not v1.1");
+  say(/^\*\*Version 1\.6\.1/m.test(matrix.text) && matrix.text.includes("(`STD-SHARED-INTELLIGENCE` v1.5)"), "#305: the matrix leads with v1.6.1 and cites the layer at v1.5");
+  say(!/STD-SHARED-INTELLIGENCE v1\.1 as of/.test(matrix.text) && matrix.text.includes("(STD-SHARED-INTELLIGENCE v1.5 as of 2026-12-29)"),
+    "#305: the closing status line cites the layer at v1.5, not v1.1");
+  const d8 = byId.get("D8");
+  say(!!d8 && /every change states what was verified and how/.test(d8.levels.C || "") && /State the ideal/.test(matrix.text) && !/spread evenly/.test(JSON.stringify(d8)),
+    "#305: D8 is the v1.6 code review dimension, read by the site's own parser");
+  say((await get(SDLC_PINNED_COMMIT, "no_guessing_rule.md")).status === 200, "#305: the no-guessing rule's file exists at the pin");
 
   // #204: the level names' one home, and the matrix's names section in M3's fixed form.
   const fam = await get(SDLC_PINNED_COMMIT, "family_maturity_levels.md");
@@ -102,7 +110,7 @@ async function get(commit, file) {
   say(!/^\*\*Level [A-E]/m.test(matrix.text + shared.text) && (matrix.text.match(/^### [A-E] — /gm) || []).length === 50 && (shared.text.match(/^### [A-E] — /gm) || []).length === 15,
     "#205: the matrix and the layer write their levels in the common form");
   say(dims.every((d) => / From D\d's vantage/.test(d.levels.E || "")), "#205: each layer vantage still reads after its level E");
-  say(/^\*\*Basis:\*\* STD-SHARED-INTELLIGENCE v1\.3, github\.com\/superdtf-0882\/ai-native-sdlc-maturity-model\/shared_intelligence_layer\.md, in this repository; referenced\.$/m.test(matrix.text),
+  say(/^\*\*Basis:\*\* STD-SHARED-INTELLIGENCE v1\.5, github\.com\/superdtf-0882\/ai-native-sdlc-maturity-model\/shared_intelligence_layer\.md, in this repository; referenced\.$/m.test(matrix.text),
     "#205: the matrix's D1-D3 section names the layer's home");
 
   const rule = await get(SDLC_PINNED_COMMIT, "guardrail_rule.md");
@@ -114,49 +122,57 @@ async function get(commit, file) {
   let doc = null;
   try { doc = yaml.load(sf.text); } catch { /* reported below */ }
   const cells = doc ? doc.dimensions.D11.levels : {};
-  say(!!doc && !doc.dimensions.D11.flag && doc.source_matrix_version === "1.5.0" && /agent/i.test(cells.A || "") && /telemetry/.test(cells.E || ""),
-    "#156: D11's five cells re-compressed, its flag gone; the short form names v1.5.0", doc ? doc.source_matrix_version : "unparsed");
+  say(!!doc && !doc.dimensions.D11.flag && doc.source_matrix_version === "1.6.1" && /agent/i.test(cells.A || "") && /telemetry/.test(cells.E || ""),
+    "#156: D11's five cells re-compressed, its flag gone; the short form names v1.6.1", doc ? doc.source_matrix_version : "unparsed");
 
   console.log("--- PDLC's D1-D3 at PDLC_D1_D3_SOURCE_COMMIT " + PDLC_D1_D3_SOURCE_COMMIT.slice(0, 7) + " ---");
+  const nl = (s) => s.replace(/\r\n/g, "\n");
+  const pdRes = await fetch("https://raw.githubusercontent.com/superdtf-0882/ai-native-pdlc-maturity-model/" + PDLC_PINNED_COMMIT + "/ai_native_pdlc_maturity_model.md");
+  const pd = pdRes.ok ? nl(await pdRes.text()) : "";
+  const pdCites = (pd.match(/^\*\*Basis:\*\* STD-SHARED-INTELLIGENCE v1\.5, .*shared_intelligence_layer\.md at (v\d+\.\d+\.\d+); referenced\.$/m) || [])[1];
   const pl = await get(PDLC_D1_D3_SOURCE_COMMIT, "shared_intelligence_layer.md");
+  const plTag = pdCites ? await get(pdCites, "shared_intelligence_layer.md") : { status: 0, text: "" };
+  say(plTag.status === 200 && plTag.text === pl.text, "#306: PDLC's D1-D3 pin holds the layer at the SDLC tag PDLC cites", pdCites || "no tag read");
+  say(/^\*\*Version 1\.5\.1 /m.test(pd) && pd.includes("which Product Marketing may own"), "#306: PDLC at its pin is v1.5.1, with D9's step as released");
   const pdims = [...readSdlcDimensions(pl.text, "").values()];
   let pv = 0;
   for (const d of pdims) for (const x of Object.values(d.transitions || {})) if (x.verification) pv++;
-  say(pdims.length === 3 && pv === 12 && /STD-SHARED-INTELLIGENCE · v1\.3 ·/.test(pl.text), "#213: PDLC's page reads the v1.3 layer at its D1-D3 pin through the family parser", pv + " of 12");
+  say(pdims.length === 3 && pv === 12 && /STD-SHARED-INTELLIGENCE · v1\.5 ·/.test(pl.text), "#306: PDLC's page reads the v1.5 layer at its D1-D3 pin through the family parser", pv + " of 12");
   const psf = await get(PDLC_D1_D3_SOURCE_COMMIT, "short_form.yml");
   let pdoc = null;
   try { pdoc = yaml.load(psf.text); } catch { /* reported below */ }
-  // #213 (598-DT2 section 1): between releases each model page serves the layer its own tag cites, so
-  // PDLC's D1-D3 cells are SDLC's short form at the commit PDLC's tag cites, v1.4.3, until PDLC's release.
-  say(!!pdoc && !!doc && pdoc.source_matrix_version === "1.5.0" && ["D1", "D2", "D3"].every((id) => JSON.stringify(pdoc.dimensions[id]) === JSON.stringify(doc.dimensions[id])),
-    "#213: PDLC v1.4.0 cites the layer at SDLC v1.5.0, so its D1-D3 cells are SDLC's at v1.5.0");
+  // #213 (598-DT2 section 1): between releases each model page serves the layer its own tag cites.
+  say(!!pdoc && !!pdCites && "v" + pdoc.source_matrix_version === pdCites && ["D1", "D2", "D3"].every((id) => pdoc.dimensions[id] && ["A", "B", "C", "D", "E"].every((l) => pdoc.dimensions[id].levels[l])),
+    "#306: PDLC's D1-D3 cells are the short form's at the SDLC tag PDLC cites", pdoc ? pdoc.source_matrix_version : "unparsed");
 
   console.log("--- Product Marketing's D1-D3 at its pin " + PRODUCT_MARKETING_PINNED_COMMIT.slice(0, 7) + " and PRODUCT_MARKETING_D1_D3_SOURCE_COMMIT " + PRODUCT_MARKETING_D1_D3_SOURCE_COMMIT.slice(0, 7) + " ---");
-  // #213 step 3 (1116-CC): Product Marketing v1.1.0 renders D1-D3 from the layer at v1.3, in SDLC v1.5.0. Every
-  // line of the layer's D1-D3 sections at the SDLC pin, headings and rules aside, is a line of its matrix.
+  // OKF-TOGAF#306: Product Marketing renders D1-D3 from the layer at the SDLC release its basis lines name. Every
+  // line of the layer's D1-D3 sections at that tag, headings and rules aside, is a line of its matrix.
   const pmRes = await fetch("https://raw.githubusercontent.com/superdtf-0882/ai-native-product-marketing-maturity-model/" + PRODUCT_MARKETING_PINNED_COMMIT + "/ai_native_product_marketing_maturity_model.md");
   const pm = pmRes.ok ? (await pmRes.text()).replace(/\r\n/g, "\n") : "";
-  const lay = shared.text.replace(/\r\n/g, "\n").split("\n");
+  const pmCites = [...new Set([...pm.matchAll(/^\*\*Basis:\*\* STD-SHARED-INTELLIGENCE v\d+\.\d+ · \d{4}-\d\d-\d\d \(SDLC release (v\d+\.\d+\.\d+)\)/gm)].map((m) => m[1]))];
+  const pmLayer = pmCites.length === 1 ? await get(pmCites[0], "shared_intelligence_layer.md") : { text: "" };
+  const lay = nl(pmLayer.text).split("\n");
   const ls = lay.findIndex((l) => /^## D1\b/.test(l));
   let le = lay.findIndex((l, i) => i > ls && /^## /.test(l) && !/^## D[123]\b/.test(l));
   if (le < 0) le = lay.length;
   const pmLines = new Set(pm.split("\n"));
   const want = ls < 0 ? [] : lay.slice(ls, le).filter((l) => l.trim() && l !== "---" && !/^## /.test(l));
   const have = want.filter((l) => pmLines.has(l)).length;
-  say(want.length > 0 && have === want.length, "#213: Product Marketing's matrix renders the layer's D1-D3 at SDLC v1.5.0, line for line", have + " of " + want.length);
-  say((pm.match(/^\*\*Basis:\*\* STD-SHARED-INTELLIGENCE v1\.3 · 2026-10-18 \(SDLC release v1\.5\.0\)/gm) || []).length === 3 && !/STD-SHARED-INTELLIGENCE v1\.2/.test(pm),
-    "#213: its three D1-D3 basis lines cite the layer at v1.3, and none at v1.2");
+  say(want.length > 0 && have === want.length, "#306: Product Marketing's matrix renders the layer's D1-D3 at the SDLC tag it cites, line for line", have + " of " + want.length);
+  say((pm.match(/^\*\*Basis:\*\* STD-SHARED-INTELLIGENCE v1\.5 · 2026-12-29 \(SDLC release v1\.6\.1\)/gm) || []).length === 3 && !/STD-SHARED-INTELLIGENCE v1\.[23]\b/.test(pm),
+    "#306: its three D1-D3 basis lines cite the layer at v1.5, and none at v1.2 or v1.3");
   const pmsf = await get(PRODUCT_MARKETING_D1_D3_SOURCE_COMMIT, "short_form.yml");
   let pmdoc = null;
   try { pmdoc = yaml.load(pmsf.text); } catch { /* reported below */ }
-  say(!!pmdoc && !!doc && pmdoc.source_matrix_version === "1.5.0" && ["D1", "D2", "D3"].every((id) => JSON.stringify(pmdoc.dimensions[id]) === JSON.stringify(doc.dimensions[id])),
-    "#213: its D1-D3 cells are SDLC's at v1.5.0, the release its tag cites");
+  say(!!pmdoc && "v" + pmdoc.source_matrix_version === pmCites[0] && ["D1", "D2", "D3"].every((id) => pmdoc.dimensions[id] && ["A", "B", "C", "D", "E"].every((l) => pmdoc.dimensions[id].levels[l])),
+    "#306: its D1-D3 cells are the short form's at the SDLC release it cites", pmdoc ? pmdoc.source_matrix_version : "unparsed");
 
   console.log("--- this site's own words ---");
   const core = fs.readFileSync(path.join(__dirname, "..", "lib", "aiDigestCore.js"), "utf8");
   say(!/without verification statements in that same per-transition form yet/.test(core) && !/D1–D3 in both SDLC and PDLC, inherited by reference from the Shared Intelligence Layer and owned by neither model — say so/.test(core),
     "the AI digest no longer says D1-D3 lack verification");
-  say(/STD-SHARED-INTELLIGENCE v1\.3/.test(core) && !/STD-SHARED-INTELLIGENCE v1\.[12]\b/.test(core), "#213: the AI digest names the layer at v1.3, as SDLC v1.5.0 carries it");
+  say(/STD-SHARED-INTELLIGENCE v1\.5\b/.test(core) && !/STD-SHARED-INTELLIGENCE v1\.[1-4]\b/.test(core), "#305: the AI digest names the layer at v1.5, as SDLC v1.6.1 carries it");
   say(core.includes("each model reading it at the version its own tag cites"), "#213 (599-DT2): the digest says each model reads the layer at the version its own tag cites");
 
   process.exitCode = bad;

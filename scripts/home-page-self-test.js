@@ -79,6 +79,12 @@ say(outcomes.map((o) => o.id).join(",") === OUTCOMES.join(","), "three outcomes:
 console.log("--- the example's version ---");
 say(!!SDLC_VERSION && example.version === SDLC_VERSION, "read at the SDLC version the site shows", JSON.stringify(example.version || null) + " against " + SDLC_VERSION);
 say(/version:\s*"v\d+\.\d+\.\d+"/.test(homeSrc), "stated as read, not taken from the pin, so a moved pin fails here");
+// OKF-TOGAF#305: the example and the answer on AI-generated code, read against D8 at v1.6.1 and approved by the owner on
+// 12/29/2026 (OKF TOGAF briefs/2026-10-01-svm-tranche-3/1106-DT2). A changed word is the owner's to approve again.
+const APPROVED = "ef1f46761dc78993a92fbb7f03d0dfe5436293e518f56040eb8e99085a72934b";
+const review = answers.find((x) => x.id === "review-ai-generated-code") || {};
+const words = [example.title, example.intro, ...(example.steps || []).flatMap((s) => [s.term, s.text]), review.q, review.a].join("\n");
+say(require("crypto").createHash("sha256").update(words).digest("hex") === APPROVED, "the example and the answer on AI-generated code, in the approved words");
 
 console.log("--- every link resolves ---");
 const hrefs = JSON.stringify(H).match(/"href":"[^"]+"/g) || [];
