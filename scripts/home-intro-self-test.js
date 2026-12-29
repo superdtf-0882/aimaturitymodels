@@ -9,9 +9,10 @@
 // text that opens /llms.txt -- so the two cannot drift. Until OKF-TOGAF#288
 // (12/22/2026) they were its first heading and paragraphs, which now open /llms.txt
 // and /ai alone, below the question. The search description of a page with none of
-// its own is the first of those paragraphs. The left-hand
-// navigation keeps "AI-Native Maturity Models", as the owner asked, so the site
-// still names what its address says.
+// its own is the first of those paragraphs. At the
+// top left the site's name is "AI-Native Operating Architecture", in the owner's
+// words of 12/28/2026 (OKF-TOGAF#316); until then it was "AI-Native Maturity Models", which the
+// menu's first link below it keeps.
 //
 // Offline. With --built, the built pages as well.
 // Exit 1 on a failing case.
@@ -69,8 +70,8 @@ const layout = read("components/Layout.js") || "";
 // practice introduction's first paragraph stays the description of a page with none.
 say(layout.includes('<meta name="description" content={seo ? seo.description : PRACTICE_LEAD} />'), "a page's own search description, else PRACTICE_LEAD");
 say(!layout.includes("Capability models for understanding how AI-nativity changes software delivery, product management, and the enterprise itself."), "the old search description is gone");
-say(/aria-label="AI-Native Maturity Models — home">\s*AI-Native Maturity Models\s*</.test(layout), "the rail title still reads AI-Native Maturity Models");
-say(layout.includes('<Link href="/models">AI-Native Maturity Models</Link>'), "and so does the navigation's models link");
+say(/aria-label="AI-Native Operating Architecture — home">\s*AI-Native Operating Architecture\s*</.test(layout), "the name at the top left reads AI-Native Operating Architecture, to the eye and to a screen reader");
+say(layout.includes('<Link href="/models">AI-Native Maturity Models</Link>'), "and the menu's models link keeps its own words");
 say(layout.includes('`${title} — AI-Native Maturity Models`'), "a page with no search copy keeps its browser tab title");
 
 if (process.argv.includes("--built")) {
