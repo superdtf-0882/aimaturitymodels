@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo } from "react";
+import { Fragment, useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo } from "react";
 import Link from "next/link";
 import Layout from "./Layout";
 import useAddressState from "./useAddressState";
@@ -19,7 +19,7 @@ function Marks({ text }) {
 
 const { matrix } = require("../lib/address-codecs");
 const { placeOf } = require("../lib/assessment-steps");
-const { keyStep, scrollBy } = require("../lib/level-stack");
+const { keyStep, scrollBy, underMove } = require("../lib/level-stack");
 
 // Shared by all four models' Whole-Model Views (SDLC, PDLC,
 // Prioritization, EA) -- originally built for SDLC alone
@@ -222,7 +222,7 @@ function DimensionBand({ dim }) {
 }
 
 // ---------------------------------------------------------------------------
-// ON A PHONE OR TABLET, 1024px wide and under (OKF-TOGAF#309, the owner's choice of 2026-12-27): one dimension at a
+// ON A PHONE OR TABLET, 1119px wide and under (OKF-TOGAF#309, the owner's choice of 2026-12-27; 1024px until #317): one dimension at a
 // time, its five levels one under another, the open one with its detail beneath. Beside a 352px rail the matrix had
 // two pixels on a phone. The line above the levels stays at the top of the screen: an arrow on each side, and in the
 // middle the dimension in view, which opens the list. A new dimension opens at the level being read, so the arrows
@@ -337,6 +337,7 @@ export default function WholeModelView({
   const shouldFocusRef = useRef(false);
   const stackRef = useRef(null);
   const movedRef = useRef(null);
+  const heldRef = useRef(null);
 
   const activeDim = dimensions.find((d) => d.id === sel.dimId) || dimensions[0];
 
@@ -346,6 +347,7 @@ export default function WholeModelView({
   const select = useCallback((dimId, level, opts = {}) => {
     if (opts.focus) shouldFocusRef.current = true;
     movedRef.current = opts.focus ? "key" : "tap";
+    heldRef.current = opts.focus ? null : tbodyRef.current?.querySelector(`[data-cell-id="${dimId}-${level}"]`)?.getBoundingClientRect().top ?? null;
     commit({ dimId, level }, { step: !opts.focus });
   }, [commit]);
 
@@ -368,8 +370,16 @@ export default function WholeModelView({
   // the reader's thumb. Whatever was picked is brought back into view, with the keyboard on it. On arrival, and on
   // Back, nothing was picked and the browser keeps the place.
   useLayoutEffect(() => {
-    const moved = movedRef.current;
-    movedRef.current = null;
+    const moved = movedRef.current, held = heldRef.current;
+    movedRef.current = heldRef.current = null;
+    // On a smaller laptop the text is a row of the table instead, and that is what is brought into view (OKF-TOGAF#317).
+    const under = tbodyRef.current?.querySelector(".wmv-under");
+    if (under?.offsetHeight) {
+      if (!moved) return;
+      const row = under.previousElementSibling.getBoundingClientRect(), cell = tbodyRef.current.querySelector(".cell-hit.is-selected").getBoundingClientRect();
+      window.scrollBy({ top: underMove({ before: held, after: cell.top, top: row.top, bottom: under.getBoundingClientRect().bottom, screen: window.innerHeight }), behavior: "instant" });
+      return;
+    }
     const open = stackRef.current?.querySelector(".wmv-level.is-open");
     if (!moved || !open || !open.offsetParent) return;
     if (moved === "key") open.querySelector(".wmv-level-btn").focus({ preventScroll: true });
@@ -377,12 +387,13 @@ export default function WholeModelView({
     window.scrollBy({ top: scrollBy({ top: box.top, bottom: box.bottom, lineHeight: line.offsetHeight, screen: window.innerHeight }), behavior: "instant" });
   }, [sel]);
 
-  // A window made wider brings the matrix back, and the rail is placed again then (OKF-TOGAF#309).
-  const [wideAgain, setWideAgain] = useState(0);
+  // The rail is placed by the matrix's height, so it is placed again when the matrix changes size: a window made
+  // wider brings the rail back (OKF-TOGAF#309), and until #317 it could then hang below the matrix.
+  const [resized, setResized] = useState(0);
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1025px)"), onChange = () => setWideAgain((n) => n + 1);
-    wide.addEventListener("change", onChange);
-    return () => wide.removeEventListener("change", onChange);
+    const seen = new ResizeObserver(() => setResized((n) => n + 1));
+    seen.observe(wrapRef.current);
+    return () => seen.disconnect();
   }, []);
 
   // ---------------------------------------------------------------------
@@ -407,9 +418,10 @@ export default function WholeModelView({
     const raw = row.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
     const maxOffset = Math.max(0, wrap.offsetHeight - rail.offsetHeight);
     setRailOffset(Math.max(0, Math.min(raw, maxOffset)));
-  }, [sel, geometry, dimensions, wideAgain]);
+  }, [sel, geometry, dimensions, resized]);
 
   function onGridKeyDown(e) {
+    if (e.target.closest(".wmv-under")) return;
     const di = dimensions.findIndex((d) => d.id === sel.dimId);
     const li = LEVELS.indexOf(sel.level);
     let next = null;
@@ -483,7 +495,10 @@ export default function WholeModelView({
               {dimensions.map((dim) => {
                 const rowSelected = dim.id === sel.dimId;
                 return (
-                  <tr key={dim.id} className={rowSelected ? "is-selected" : undefined}>
+                  <Fragment key={dim.id}>
+                  {/* From 1120 to 1499px wide, where the rail would cut off the fifth level: the same detail, in a row
+                      of its own under this one (OKF-TOGAF#317, the owner's choice of 2026-12-29). The styles show one or the other. */}
+                  <tr className={rowSelected ? "is-selected" : undefined}>
                     <td className="dim">
                       {deepDiveBasePath ? (
                         <Link href={`${deepDiveBasePath}/${dim.id.toLowerCase()}`}>{dim.id}</Link>
@@ -530,6 +545,14 @@ export default function WholeModelView({
                       );
                     })}
                   </tr>
+                  {rowSelected && geometry === "rail" && (
+                    <tr className="wmv-under">
+                      <td colSpan={LEVELS.length + 1}>
+                        <CellDetail dim={dim} level={sel.level} levelNames={levelNames} deepDiveBasePath={deepDiveBasePath} geometry="under" />
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>

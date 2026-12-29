@@ -357,7 +357,9 @@ table.wmv td.dim { white-space: normal; max-width: 190px; }
    floor. No responsive breakpoint and no .stage cap change were authorised.
    ==========================================================================
    [2026-12-28, OKF-TOGAF#309: the owner has since allowed a separate layout at
-   1024px and under, further down in this file. Above that this stands.] */
+   1024px and under, further down in this file.]
+   [2026-12-29, OKF-TOGAF#317: and one of its own from 1120 to 1499px, just above
+   that. From 1500px this stands.] */
 .wmv-layout { display: grid; align-items: start; }
 .wmv-layout--below { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 
@@ -454,12 +456,27 @@ table.wmv thead th.level-th.is-selected .ltr { color: var(--ink); }
 table.wmv thead th.level-th.is-selected .bar { background: var(--orange); height: 3px; }
 table.wmv tbody tr.is-selected td.dim { background: var(--paper); }
 
-/* OKF-TOGAF#309: on a phone or tablet, one dimension at a time (the owner's choice, 2026-12-27). At 1024px and under
+/* OKF-TOGAF#317: on a smaller laptop the text opens in the table, right under the row that was picked (the owner's choice
+   from pictures, 2026-12-29). Below 1500px the panel beside the table cut off its fifth level. The !important is for the
+   columns written on the element itself. The width of 0 keeps the text from changing the table's columns. Prioritization
+   has its text below its table and is not touched. At 1119px and under the block after this one takes over. */
+.wmv-under { display: none; }
+.wmv-detail--under { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; width: 0; min-width: 100%; border-color: var(--orange); }
+.wmv-detail--under > :not(.wmv-detail-section) { grid-column: 1 / -1; }
+table.wmv .wmv-under td { padding: 0 12px 14px; background: var(--paper); }
+@media (max-width: 1499px) {
+  .wmv-layout--rail { grid-template-columns: minmax(0, 1fr) !important; }
+  .wmv-layout--rail .wmv-rail { display: none; }
+  .wmv-under { display: table-row; }
+}
+
+/* OKF-TOGAF#309: on a phone or tablet, one dimension at a time (the owner's choice, 2026-12-27). At 1119px and under
+   (1024px until OKF-TOGAF#317: between the two the widest table has no room beside the menu)
    the matrix and its detail give way to the dimension's five levels, one under another, the open one with its detail
    beneath. The line above them stays at the top of the screen; the list it opens lies over the page and scrolls by
-   itself. .wmv-narrow must never clip its overflow, or the line stops staying. Above 1024px nothing here shows. */
+   itself. .wmv-narrow must never clip its overflow, or the line stops staying. Above 1119px nothing here shows. */
 .wmv-narrow, .wmv-say-narrow { display: none; }
-@media (max-width: 1024px) {
+@media (max-width: 1119px) {
   .wmv-layout, .wmv-layout--below, .wmv-say-wide { display: none; }
   .wmv-narrow { display: block; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-raised); }
   .wmv-say-narrow { display: inline; }
