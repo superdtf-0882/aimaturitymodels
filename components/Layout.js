@@ -63,18 +63,17 @@ export default function Layout({ title, seoVars, crumb, wide, bands, children })
               assistive technology whether the menu is open. Above 760px the button is not there and the menu is
               as it was (globals.css). */}
           <button type="button" className="menu-button" popovertarget="site-menu">Menu</button>
-          {/* OKF-TOGAF#129: this link and the "AI-Native Maturity Models" nav
+          {/* OKF-TOGAF#316: the site's name, in the owner's words of 12/28/2026. Until then it read
+              "AI-Native Maturity Models", which is why its spoken name says "home":
+              OKF-TOGAF#129: this link and the "AI-Native Maturity Models" nav
               item below carried the SAME accessible name and went to DIFFERENT
               places -- this one home, that one to /models. A reader navigating
               by name rather than by position could not tell them apart: a
               screen-reader user hears one name twice, and an agent selecting
-              by name gets whichever it happens to find. The visible wording is
-              deliberately unchanged -- it is the masthead and reads correctly
-              to someone looking at the page; only the name exposed to anything
-              that cannot see the layout is disambiguated. */}
+              by name gets whichever it happens to find. */}
           <p className="rail-title">
-            <Link href="/" aria-label="AI-Native Maturity Models — home">
-              AI-Native Maturity Models
+            <Link href="/" aria-label="AI-Native Operating Architecture — home">
+              AI-Native Operating Architecture
             </Link>
           </p>
           <nav id="site-menu" popover="auto" onClick={closeMenu}>
