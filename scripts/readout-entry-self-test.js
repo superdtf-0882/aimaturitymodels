@@ -55,6 +55,14 @@ for (const [key, pinName, label] of [["sdlc", "SDLC_PINNED_COMMIT", "SDLC"], ["p
   const pin = P[pinName];
   check(Object.prototype.hasOwnProperty.call(TAG_AT, pin) && TAG_AT[pin] === MV[key], label + "'s pin and its version are a known pair: the commit is the tag the version names");
 }
+// The other commits the pages read (OKF-TOGAF#305, OKF-TOGAF#306). sdlc-release-self-test compares their text, but it reads
+// GitHub by itself, so no build runs it (OKF-TOGAF#310). These three need no network.
+check(TAG_AT[P.SDLC_SHORT_FORM_PINNED_COMMIT] === MV.sdlc, "SDLC's short table is read at the release the site shows");
+// The SDLC tag each model's own basis line cites, which can stay behind SDLC's pin between releases.
+const LAYER_AT = { PDLC_D1_D3_SOURCE_COMMIT: "v1.6.1", PRODUCT_MARKETING_D1_D3_SOURCE_COMMIT: "v1.6.1" };
+check(Object.keys(LAYER_AT).every((k) => P[k] && TAG_AT[P[k]] === LAYER_AT[k]), "PDLC's and Product Marketing's shared dimensions are read at the SDLC tag each cites, v1.6.1");
+const layersNamed = [...new Set(read("lib/aiDigestCore.js").match(/STD-SHARED-INTELLIGENCE v\d+\.\d+/g) || [])];
+check(layersNamed.join() === "STD-SHARED-INTELLIGENCE v1.5", "the AI-reader file names the shared layer at v1.5, and at no other version");
 const pins = read("lib/pins.js");
 for (const [name, v] of [["SDLC", "v1.6.1"], ["PDLC", "v1.5.1"], ["PRIORITIZATION", "v1.4.3"], ["EA", "v1.1.4"], ["PRODUCT_MARKETING", "v1.2.0"]]) {
   const pinAt = pins.indexOf("const " + name + "_PINNED_COMMIT =");
