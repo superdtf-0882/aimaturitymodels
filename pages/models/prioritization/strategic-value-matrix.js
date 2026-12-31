@@ -35,6 +35,13 @@ export default function StrategicValueMatrixPage({ frameHtml, sample, sourceComm
 
       <StrategicValueMatrix sample={sample} />
 
+      <p>
+        <b>Rank your own work this way.</b>{" "}
+        <a href="https://davidfacer.com/prioritization/">Prioritization for Product Managers</a> builds
+        a value matrix from your criteria and your weights, and gives it to you as an Excel model.
+        Use that model as is, or build on it.
+      </p>
+
       <section className="svm-frame" dangerouslySetInnerHTML={{ __html: frameHtml }} />
 
       <p className="svm-source">
